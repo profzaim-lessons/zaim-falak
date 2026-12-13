@@ -830,19 +830,26 @@ function glList(){
     rows.push({cap:c.cap,n:c.n,tz:c.tz,y:lat,lo:lon,
       rise:{t:tR,d:tR-now},set:{t:tS,d:tS-now}});
   });
-  /* نافذة تتوسع تلقائيًا حتى نجد شروقًا وغروبًا معًا، وما نطبعش صفرًا أبدًا */
+  /* نافذة تتوسع تلقائيًا + حد أقصى لكل بلد باش تبقى القائمة عالمية متنوعة */
   var W=15,rise=[],set=[];
-  function pick(w){
-    rise=[];set=[];
+  function pick(w,cap){
+    var evs=[];
     rows.forEach(function(r){
-      if(Math.abs(r.rise.d)<=w*60000)rise.push({cap:r.cap,n:r.n,tz:r.tz,t:r.rise.t,y:r.y,lo:r.lo,ty:'rise'});
-      if(Math.abs(r.set.d)<=w*60000)set.push({cap:r.cap,n:r.n,tz:r.tz,t:r.set.t,y:r.y,lo:r.lo,ty:'set'});
+      if(Math.abs(r.rise.d)<=w*60000)evs.push({cap:r.cap,n:r.n,tz:r.tz,t:r.rise.t,y:r.y,lo:r.lo,ty:'rise'});
+      if(Math.abs(r.set.d)<=w*60000)evs.push({cap:r.cap,n:r.n,tz:r.tz,t:r.set.t,y:r.y,lo:r.lo,ty:'set'});
     });
-    rise.sort(function(a,b){return Math.abs(a.t-now)-Math.abs(b.t-now);});
-    set.sort(function(a,b){return Math.abs(a.t-now)-Math.abs(b.t-now);});
+    evs.sort(function(a,b){return Math.abs(a.t-now)-Math.abs(b.t-now);});
+    var cr={},cs={};rise=[];set=[];
+    evs.forEach(function(e){
+      var cnt=(e.ty==='rise'?cr:cs);
+      if((cnt[e.n]||0)>=cap)return;
+      cnt[e.n]=(cnt[e.n]||0)+1;
+      (e.ty==='rise'?rise:set).push(e);
+    });
   }
-  pick(W);
-  while((rise.length<6||set.length<6)&&W<720){W*=2;pick(W);}
+  pick(W,2);
+  while((rise.length<6||set.length<6)&&W<720){W*=2;pick(W,2);}
+  if(rise.length<6||set.length<6)pick(W,4);
   function row(it){
     var d=it.t-now,rel=Math.abs(d)<60000?'الآن':(d>0?'بعد ':'منذ ')+glSpan(d);
     var zn=localDn(now,it.tz),zd=localDn(it.t,it.tz),zdm=zd<zn?' (أمس)':zd>zn?' (غدًا)':'';
@@ -852,7 +859,7 @@ function glList(){
   }
   function lst(a){return a.length?a.map(row).join(''):'<div style="font-size:15px;color:#c3d0ee">لا مدينة في هذه النافذة.</div>';}
   var tzs=CITY?CITY.tz:'UTC';
-  var e=document.getElementById('hjGlLists');if(e)e.innerHTML=glMoonCard(now)+glSunCard(now,S,tzs)+'<div class="card" style="padding:12px"><h3 style="margin:0 0 6px;font-size:21px;color:#f3d27a">الشروق والغروب الآن: العواصم والمدن الكبرى</h3><div style="font-size:14.5px;color:#c3d0ee;line-height:1.7">العواصم كلها + أكبر المدن في العالم (أكثر من 250 ألف نسمة)، كل سطر: المدينة والدولتها، الوقت المحلي مع فرق GMT، والمدة بعد/منذ الحدث. النافذة تبدأ بـ±15 دقيقة وتتوسع تلقائيًا حتى يوجد شروق وغروب، فلا يبقى القسم فارغًا. تُحسب اللحظة عدديًا عند ارتفاع −0.8333° من موقع المدينة نفسها.</div></div><div class="card" style="padding:12px"><h4 style="font-size:19px;margin:0 0 4px">الشروق ('+rise.length+')</h4>'+lst(rise)+'</div><div class="card" style="padding:12px"><h4 style="font-size:19px;margin:0 0 4px">الغروب ('+set.length+')</h4>'+lst(set)+'</div>';
+  var e=document.getElementById('hjGlLists');if(e)e.innerHTML=glMoonCard(now)+glSunCard(now,S,tzs)+'<div class="card" style="padding:12px"><h3 style="margin:0 0 6px;font-size:21px;color:#f3d27a">الشروق والغروب الآن: العواصم والمدن الكبرى</h3><div style="font-size:14.5px;color:#c3d0ee;line-height:1.7">العواصم كلها + أكبر المدن في العالم (أكثر من 250 ألف نسمة)، كل سطر: المدينة والدولتها، الوقت المحلي مع فرق GMT، والمدة بعد/منذ الحدث. النافذة تبدأ بـ±15 دقيقة وتتوسع تلقائيًا حتى يوجد شروق وغروب، ولا تُعرض أكثر من مدينتين لكل بلد حتى تبقى القائمة عالمية متنوعة. تُحسب اللحظة عدديًا عند ارتفاع −0.8333° من موقع المدينة نفسها.</div></div><div class="card" style="padding:12px"><h4 style="font-size:19px;margin:0 0 4px">الشروق ('+rise.length+')</h4>'+lst(rise)+'</div><div class="card" style="padding:12px"><h4 style="font-size:19px;margin:0 0 4px">الغروب ('+set.length+')</h4>'+lst(set)+'</div>';
   var tt=document.getElementById('hjGlNow');if(tt)tt.innerHTML=(GL.live?'الوقت الحالي':'الوقت المعروض')+' (UTC): '+new Date(now).toISOString().slice(0,16).replace('T',' ')+' · الشمس فوق خط العرض '+nf(S.dec,1)+'° وخط الطول '+nf(S.lon,1)+'°';
   glSyncT();
 }
