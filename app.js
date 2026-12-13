@@ -249,7 +249,7 @@ conj:function(e,c){return svgO(240,110,
   +'<circle cx="120" cy="34" r="8" fill="#cfd8e3"/>'+sT(150,38,'القمر λ☾','#cfd8e3',8.5,'start')
   +sL(120,42,120,67,'#9ff0c0',1.4,'3,2')
   +sT(120,16,'λ☾ = λ☉ : نفس خط الطول','#9ff0c0',9));},
-age:function(e,c){var h=Math.abs(e.ageH),x2=Math.min(215,50+h*5);return svgO(240,86,
+age:function(e,c){var h=Math.abs(e.ageH),x2=Math.min(200,50+h*5);return svgO(240,86,
   sL(20,46,225,46,'#8fa3bf',1.2)
   +sL(50,36,50,56,'#cfd8e3',2)+sT(50,26,'الاقتران','#cfd8e3',8.5)+sT(50,68,fDT(msOfJD(e.conj),CITY.tz).split(' — ')[1]||'','#cfd8e3',8.5)
   +sL(x2,36,x2,56,'#f3c74a',2)+sT(x2,26,'غروب الشمس','#f3c74a',8.5)+sT(x2,68,fT(e.msS,CITY.tz,false),'#f3c74a',8.5)
@@ -367,7 +367,7 @@ function indSVG(kind,r){
   var out='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" dir="ltr" font-family="sans-serif">';
   function T(x,y,t,a,size,fill){out+='<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" font-size="'+(size||11)+'" fill="'+(fill||'#c3d0ee')+'">'+esc(t)+'</text>';}
   function box(x,y,w,h){out+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="#0b1330" stroke="#f3d27a66"/>';}
-  function hz(){out+='<line x1="10" y1="'+hy+'" x2="'+(W-10)+'" y2="'+hy+'" stroke="#8ea2c8" stroke-width="1.5"/>';T(12,hy+15,'الأفق','start',10,'#8ea2c8');}
+  function hz(){out+='<line x1="10" y1="'+hy+'" x2="'+(W-10)+'" y2="'+hy+'" stroke="#8ea2c8" stroke-width="1.5"/>';T(32,hy+15,'الأفق','middle',10,'#8ea2c8');}
   function sun(x,y){out+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="#f3c14e"/>';}
   function moon(x,y){out+='<circle cx="'+x+'" cy="'+y+'" r="9" fill="#e8ecf6" stroke="#9fb0d8" stroke-width="1"/>';}
   if(kind==='elong'){
