@@ -89,6 +89,7 @@ var CAT={y:'الرؤية واضحة ومؤكدة',o:'الرؤية فيها شك 
 var CLEAR_ELONG=10;
 /* ===== معيار الأستاذ سفيان زعيم (المعيار المغربي): كل عتبة ومصدرها في هذا المكان وحده =====
    عمر الهلال يُعرض ولا يدخل الحكم: قرار «شرط قاطع أم مؤشر» لم يُحسم بعد (ageGates:false). */
+var HISM='app3'; /* كل حساب الهجري والمناسبات والحكم يمر من هنا: معايير الأستاذ سفيان زعيم */
 var HIS_RULE={
   elong:10,      // الاستطالة المحسوبة بـβ — الشرط المعتمد
   lagMin:48,     // المكث بالدقائق — ابن عبد الرازق المراكشي، العذب الزلال
@@ -104,7 +105,7 @@ try{var _bm=parseFloat(localStorage.getItem('hjBandMin'));if(isFinite(_bm)&&_bm>
 var HIS_SRC={elong:'الشرط المعتمد في التطبيق (الاستطالة المحسوبة بـβ)',lagMin:'ابن عبد الرازق المراكشي، العذب الزلال',arcl:'العلمي الحسني (نظمه في التوقيت، شرحه خربوش الإفراني)',moonAlt:'ابن عبد الرازق المراكشي، العذب الزلال',sunDep:'ابن عبد الرازق المراكشي، العذب الزلال (قوس الرؤية بالتعريف المغربي)',ageH:'البتاني/البيروني — يُعرض فقط'};
 function R(id,pass,cls,v,val){return {id:id,pass:pass,cls:cls,lvl:CAT[cls],v:v,val:val};}
 var MODELS=[
-{id:'app3',n:'معيارك (الأستاذ سفيان زعيم): الاستطالة بـβ + المكث + قوس النور + ارتفاع القمر + قوس الرؤية',c:'خمسة ضوابط، ولكل عتبة مصدرها: الاستطالة المحسوبة بـβ أكبر من '+HIS_RULE.elong+'° (الشرط المعتمد) · المكث '+HIS_RULE.lagMin+' دقيقة (ابن عبد الرازق، العذب الزلال) · قوس النور '+HIS_RULE.arcl+'° (العلمي الحسني) · ارتفاع القمر '+HIS_RULE.moonAlt+'° (ابن عبد الرازق) · قوس الرؤية '+HIS_RULE.sunDep+'° بالتعريف المغربي: انخفاض الشمس تحت الأفق عند غروب القمر (ابن عبد الرازق). وعمر الهلال أكثر من '+HIS_RULE.ageH+' ساعة يُعرض ولا يدخل الحكم بعد.',s:'المعيار المغربي: العلمي الحسني وابن عبد الرازق المراكشي (العذب الزلال)',f:function(r){var el=r.e.elongG,lg=r.lag,arcl=r.e.ARCL,alt=r.e.alt,sd=r.sunDep;var bd=HIS_RULE.band,bm=HIS_RULE.bandLag;function st(v,t,band,strict){if(v===null||v===undefined||isNaN(v))return 0;if(strict?v>t+band:v>=t+band)return 2;if(v>=t-band)return 1;return 0;}var S=[['الاستطالة',st(el,HIS_RULE.elong,bd,true)],['المكث',st(lg,HIS_RULE.lagMin,bm,false)],['قوس النور',st(arcl,HIS_RULE.arcl,bd,false)],['ارتفاع القمر',st(alt,HIS_RULE.moonAlt,bd,false)],['قوس الرؤية',st(sd,HIS_RULE.sunDep,bd,false)]];var mn=2;S.forEach(function(x){if(x[1]<mn)mn=x[1];});var no=S.filter(function(x){return x[1]===0;}).map(function(x){return x[0];});var qq=S.filter(function(x){return x[1]===1;}).map(function(x){return x[0];});var v=(mn===2)?'يبان الهلال: الضوابط الخمسة متحققة بفارق عن العتبة':((mn===1)?('شك: '+qq.join('، ')+' داخل هامش الشك'):('ما كيبانش: '+no.join('، ')+' دون العتبة'));var cls=(mn===2)?'y':((mn===1)?'o':'n');var all=(mn===2);return R('app3',all,cls,v,'الاستطالة بـβ '+nf(el,2)+'°/'+HIS_RULE.elong+'°، المكث '+nf(lg,0)+'/'+HIS_RULE.lagMin+' د، قوس النور '+nf(arcl,2)+'°/'+HIS_RULE.arcl+'°، ارتفاع القمر '+nf(alt,2)+'°/'+HIS_RULE.moonAlt+'°، قوس الرؤية (مغربي) '+nf(sd,2)+'°/'+HIS_RULE.sunDep+'°، عمر الهلال '+nf(r.ageH,1)+' س (يُعرض فقط)، هامش الشك ±'+nf(bd,1)+'° و±'+nf(bm,0)+' د');}},{id:'comp',n:'تفصيل عودة 2004 (مناطق A–D): قوس الرؤية + قوس النور + المكث + عرض القمر β',c:'مقارنة علمية تُعرض إلى جانب قاعدة التطبيق ولا تُغيّرها: يُحسب عند الزمن الأفضل (الغروب + 4/9 المكث): قوس الرؤية ARCV = ارتفاع القمر − ارتفاع الشمس، وقوس النور ARCL = الزاوية بين القمر والشمس من موقع الراصد، وعرض الهلال W. ثم V = ARCV − (7.1651 − 6.3226·W + 0.7319·W² − 0.1018·W³): A إذا V ≥ 5.65 (بالعين المجردة) · B إذا 2 ≤ V < 5.65 (بالمنظار وقد تُرى بالعين) · C إذا −0.96 ≤ V < 2 (بالمنظار فقط) · D إذا V < −0.96 (لا تُرى). وحدّ دانجون التجريبي: قوس النور أقل من 6.4° لا تُرى أبدًا (أرضية مستخلصة من 737 رصدًا). عرض القمر β لا عتبة مستقلة له: هو المدخل الذي يجعل ARCL يختلف عن فرق خطّي الطول ويحرّك ارتفاع القمر، ويُعرض مع الحكم.',s:'Odeh M. Sh.، New Criterion for Lunar Crescent Visibility، Experimental Astronomy 18 (2004)، 39–64 — 737 رصدًا، قياسات مركزية للموقع وبلا غلاف جوي، عند الزمن الأفضل',f:function(r){var eb=r.eb||r.e,b=r.e.beta,arcl=eb.ARCL,arcv=eb.ARCV,W=eb.W,V=eb.V,lg=r.lag;var z=(V>=5.65)?'A':((V>=2)?'B':((V>=-0.96)?'C':'D'));var cls=(z==='A')?'y':((z==='D')?'n':'o');if(arcl<6.4)cls='n';var txt={A:'المنطقة A: تُرى بالعين المجردة',B:'المنطقة B: بالمنظار وقد تُرى بالعين المجردة',C:'المنطقة C: بالمنظار فقط',D:'المنطقة D: لا تُرى حتى بالمنظار'}[z];if(arcl<6.4)txt+=' · دون حد دانجون 6.4°';return R('comp',cls==='y',cls,txt,'قوس الرؤية '+nf(arcv,2)+'°، قوس النور '+nf(arcl,2)+'°، المكث '+nf(lg,0)+' د، عرض القمر β '+sgn(b)+nf(Math.abs(b),2)+'°، V = '+nf(V,2)+' (فئة '+z+')');}},{id:'conj',n:'الاقتران قبل الغروب',c:'العتبة: يقع الاقتران (القمر الجديد) قبل غروب الشمس في المكان. إن لم يقع فالرؤية مستحيلة.',s:'معيار فلكي بسيط، شرط لازم لا كافٍ',
+{id:'app3',n:'معيارك (الأستاذ سفيان زعيم): الاستطالة بـβ + المكث + قوس النور + ارتفاع القمر + قوس الرؤية',c:'خمسة ضوابط، ولكل عتبة مصدرها: الاستطالة المحسوبة بـβ أكبر من '+HIS_RULE.elong+'° (الشرط المعتمد) · المكث '+HIS_RULE.lagMin+' دقيقة (ابن عبد الرازق، العذب الزلال) · قوس النور '+HIS_RULE.arcl+'° (العلمي الحسني) · ارتفاع القمر '+HIS_RULE.moonAlt+'° (ابن عبد الرازق) · قوس الرؤية '+HIS_RULE.sunDep+'° بالتعريف المغربي: انخفاض الشمس تحت الأفق عند غروب القمر (ابن عبد الرازق). وعمر الهلال أكثر من '+HIS_RULE.ageH+' ساعة يُعرض ولا يدخل الحكم بعد.',s:'المعيار المغربي: العلمي الحسني وابن عبد الرازق المراكشي (العذب الزلال)',f:function(r){var el=r.e.elongG,lg=r.lag,arcl=r.e.ARCL,alt=r.e.alt,sd=r.sunDep;var bd=HIS_RULE.band,bm=HIS_RULE.bandLag;function st(v,t,band,strict){if(v===null||v===undefined||isNaN(v))return 0;if(strict?v>t+band:v>=t+band)return 2;if(v>=t-band)return 1;return 0;}var S=[['الاستطالة',st(el,HIS_RULE.elong,bd,true)],['المكث',st(lg,HIS_RULE.lagMin,bm,false)],['قوس النور',st(arcl,HIS_RULE.arcl,bd,false)],['ارتفاع القمر',st(alt,HIS_RULE.moonAlt,bd,false)],['قوس الرؤية',st(sd,HIS_RULE.sunDep,bd,false)]];var mn=2;S.forEach(function(x){if(x[1]<mn)mn=x[1];});var no=S.filter(function(x){return x[1]===0;}).map(function(x){return x[0];});var qq=S.filter(function(x){return x[1]===1;}).map(function(x){return x[0];});var v=(mn===2)?'يبان الهلال: الضوابط الخمسة متحققة بفارق عن العتبة':((mn===1)?('شك: '+qq.join('، ')+' داخل هامش الشك'):('ما كيبانش: '+no.join('، ')+' دون العتبة'));var cls=(mn===2)?'y':((mn===1)?'o':'n');var all=(mn===2);return R('app3',all,cls,v,'الاستطالة بـβ '+nf(el,2)+'°/'+HIS_RULE.elong+'°، المكث '+nf(lg,0)+'/'+HIS_RULE.lagMin+' د، قوس النور '+nf(arcl,2)+'°/'+HIS_RULE.arcl+'°، ارتفاع القمر '+nf(alt,2)+'°/'+HIS_RULE.moonAlt+'°، قوس الرؤية (مغربي) '+nf(sd,2)+'°/'+HIS_RULE.sunDep+'°، عمر الهلال '+nf(r.ageH,1)+' س (يُعرض فقط)، هامش الشك ±'+nf(bd,1)+'° و±'+nf(bm,0)+' د');}},{id:'comp',n:'عودة 2004 — معيار مستقل (لا يحكم): المنطقة A–F + V + q + ARCV + W',c:'بطاقة مستقلة لمعيار عودة 2004، تُعرض بتفاصيلها ولا تشارك في حكم التطبيق (الحكم لمعايير الأستاذ سفيان زعيم وحدها). يُحسب عند الزمن الأفضل = الغروب + 4/9 المكث: قوس الرؤية ARCV = ارتفاع القمر − ارتفاع الشمس، وقوس النور ARCL = الزاوية بين القمر والشمس من موقع الراصد، وعرض الهلال W بالدقائق القوسية، ثم V = ARCV − (7.1651 − 6.3226·W + 0.7319·W² − 0.1018·W³) و q = (ARCV − (11.8371 − 6.3226·W + 0.7319·W² − 0.1018·W³)) / 10. مناطق عودة: A إذا V ≥ 5.65 (بالعين المجردة) · B إذا 3.65 ≤ V < 5.65 (بالعين في أحسن الأحوال) · C إذا 2 ≤ V < 3.65 (بآلة بصرية) · D إذا −0.96 ≤ V < 2 (لا تُرى بآلة) · E إذا −2.5 ≤ V < −0.96 · F إذا V < −2.5. وحدّ دانجون التجريبي: قوس النور أقل من 6.4° لا تُرى أبدًا.',s:'Odeh M. Sh.، New Criterion for Lunar Crescent Visibility، Experimental Astronomy 18 (2004)، 39–64 — 737 رصدًا، قياسات مركزية للموقع وبلا غلاف جوي، عند الزمن الأفضل',f:function(r){var eb=r.eb||r.e,b=r.e.beta,arcl=eb.ARCL,arcv=eb.ARCV,W=eb.W,V=eb.V;var q=(arcv-(11.8371-6.3226*W+0.7319*W*W-0.1018*W*W*W))/10;var z=(V>=5.65)?'A':((V>=3.65)?'B':((V>=2)?'C':((V>=-0.96)?'D':((V>=-2.5)?'E':'F'))));var txt={A:'المنطقة A: تُرى بالعين المجردة',B:'المنطقة B: تُرى بالعين في أحسن الأحوال',C:'المنطقة C: تُرى بآلة بصرية',D:'المنطقة D: لا تُرى بآلة بصرية',E:'المنطقة E: دون إمكان الرؤية',F:'المنطقة F: أبعد ما يكون عن الرؤية'}[z];if(arcl<6.4)txt+=' · دون حد دانجون 6.4°';return R('comp',false,'o','معيار مستقل — '+txt+' (لا يشارك في حكم التطبيق)','المنطقة '+z+' · V = '+nf(V,2)+' · q = '+nf(q,3)+' · ARCV = '+nf(arcv,2)+'° · ARCL = '+nf(arcl,2)+'° · W = '+nf(W,1)+'′ · عرض القمر β = '+sgn(b)+nf(Math.abs(b),2)+'°');}},{id:'conj',n:'الاقتران قبل الغروب',c:'العتبة: يقع الاقتران (القمر الجديد) قبل غروب الشمس في المكان. إن لم يقع فالرؤية مستحيلة.',s:'معيار فلكي بسيط، شرط لازم لا كافٍ',
  f:function(r){var ok=r.conjBeforeSunset;return R('conj',ok,ok?'y':'n',ok?'الاقتران قبل الغروب':'الاقتران بعد الغروب',(r.ageH<0?'قبل الاقتران بـ ':'عمر القمر ')+hm(Math.abs(r.ageH)));}},
 {id:'uq',n:'أم القرى (الشرط المنشور)',c:'العتبة: الاقتران قبل الغروب، وغروب القمر بعد غروب الشمس (المكث > 0).',s:'التقويم السعودي أم القرى؛ هنا تطبيق الشرط على المدينة المختارة وليس جدول التقويم الرسمي',
  f:function(r){var ok=r.conjBeforeSunset&&r.lag!==null&&r.lag>0;return R('uq',ok,ok?'y':'n',ok?'الشرطان متحققان':'الشرطان غير متحققين','المكث '+nf(r.lag,0)+' د');}},
@@ -389,7 +390,7 @@ function evSummary(e,tz){
   var tl={y:0,o:0,n:0};e.models.forEach(function(x){tl[x.cls]++;});
   return '<div class="vbig '+mr.cls+'">'+mr.lvl+'</div>'
    +'<div class="vsub"><b>معايير الأستاذ سفيان زعيم:</b> الاستطالة المحسوبة بـβ &gt; '+HIS_RULE.elong+'° · المكث '+HIS_RULE.lagMin+' دقيقة (ابن عبد الرازق، العذب الزلال) · قوس النور '+HIS_RULE.arcl+'° (العلمي الحسني) · ارتفاع القمر '+HIS_RULE.moonAlt+'° (ابن عبد الرازق) · قوس الرؤية '+HIS_RULE.sunDep+'° بالتعريف المغربي: انخفاض الشمس تحت الأفق عند غروب القمر (ابن عبد الرازق). وعمر الهلال يُعرض بالرقم ولا يرفض وحده. الحكم ثلاثي: يبان / شك / ما كيبانش، وهامش الشك ±'+nf(HIS_RULE.band,1)+'° و±'+nf(HIS_RULE.bandLag,0)+' دقيقة (قابل للتعديل من أعلى الصفحة).<br>الحكم بالتفصيل في بطاقة «معيارك» أدناه، وهو ثلاثي: يبان / شك / ما كيبانش.<br>«عودة 2004» أدناه مقارنة مستقلة لا تغيّر هذا الحكم. الاستطالة المعروضة هي البعد الزاوي الحقيقي بين الشمس والقمر، محسوبًا بعرض القمر β عبر cos E = cosβ·cos(λ☾−λ☉)؛ لو أُسقط β لتغيّر الرقم.</div>'
-   +(four?'<div class="vsub"><b>تفصيل عودة 2004 (مقارنة، لا يغيّر الحكم):</b> '+esc(four.lvl)+' — '+esc(four.v)+' ('+esc(four.val)+').</div>':'')
+   +(four?'<div class="vsub"><b>عودة 2004 — معيار مستقل (لا يحكم):</b> '+esc(four.lvl)+' — '+esc(four.v)+' ('+esc(four.val)+').</div>':'')
    +'<div class="vsub">إجماع النماذج التسعة: <span class="chip y">'+CAT.y+': '+tl.y+'</span> <span class="chip o">'+CAT.o+': '+tl.o+'</span> <span class="chip n">'+CAT.n+': '+tl.n+'</span></div>'
    +'<div class="vsub">غروب الشمس '+fT(e.msS,tz,false)+' · غروب القمر '+(e.moonset?fT(e.moonset,tz,false):'—')+' · عمر القمر '+(e.ageH<0?'قبل الاقتران بـ '+hm(-e.ageH):hm(e.ageH))+'</div>'+whyV(e,mr,m);
 }
@@ -433,7 +434,7 @@ function renderMonths(){
   }
   $('hjMonthsOut').innerHTML=out;
 }
-function startOfHijri(y,m){return monthStart(y,m,MODEL).start;}
+function startOfHijri(y,m){return monthStart(y,m,HISM).start;}
 function g2h(n){var t=tabFromDn(n),cand=[];
   for(var d=-2;d<=1;d++){var mm=t.m+d,yy=t.y;while(mm<1){mm+=12;yy--;}while(mm>12){mm-=12;yy++;}var s=startOfHijri(yy,mm);if(s<=n)cand.push({y:yy,m:mm,s:s});}
   cand.sort(function(a,b){return b.s-a.s;});var c=cand[0];return {y:c.y,m:c.m,d:n-c.s+1,tab:t};}
@@ -448,11 +449,31 @@ function renderConv(){
   $('hjConvH').innerHTML='<div class="kv"><span>'+d+' '+MN[m-1]+' '+y+' هـ (فلكي)</span><b><span class="st">'+fD(g,true)+'</span></b></div><div class="kv"><span>طول الشهر المحسوب</span><b>'+len+' يومًا</b></div>'+(d>len?'<div class="sm">هذا اليوم خارج طول الشهر المحسوب.</div>':'');
 }
 function renderOcc(){
-  var y=Math.min(1571,Math.max(1010,Math.round(+$('hjOY').value)||1447));$('hjOY').value=y;var items=[['رأس السنة الهجرية (1 محرم)',1,1],['عاشوراء (10 محرم)',1,10],['المولد النبوي (12 ربيع الأول، حسب المشهور)',3,12],['الإسراء والمعراج (27 رجب، حسب المشهور)',7,27],['ليلة النصف من شعبان (15 شعبان)',8,15],['أول رمضان',9,1],['ليلة القدر المرجّحة (27 رمضان)',9,27],['عيد الفطر (1 شوال)',10,1],['يوم عرفة (9 ذو الحجة)',12,9],['عيد الأضحى (10 ذو الحجة)',12,10]];
+  var y=Math.min(1571,Math.max(1010,Math.round(+$('hjOY').value)||1447));$('hjOY').value=y;
+  var items=[['رأس السنة الهجرية (1 محرم)',1,1],['عاشوراء (10 محرم)',1,10],['المولد النبوي (12 ربيع الأول، حسب المشهور)',3,12],['الإسراء والمعراج (27 رجب، حسب المشهور)',7,27],['ليلة النصف من شعبان (15 شعبان)',8,15],['أول رمضان',9,1],['ليلة القدر المرجّحة (27 رمضان)',9,27],['عيد الفطر',10,1],['يوم عرفة',12,9],['عيد الأضحى',12,10]];
   var o='<div class="card"><h4>المناسبات لعام '+y+' هـ</h4>';
-  items.forEach(function(it){var s=startOfHijri(y,it[1]);o+='<div class="kv"><span>'+it[0]+'</span><b>'+fD(s+it[2]-1,true)+'</b></div>';});
-  o+='<div class="sm" style="margin-top:6px">محسوبة بنموذج «'+modelById(MODEL).n+'» للمدينة المختارة. الإعلان الرسمي في بلدك هو المعتمد.</div></div>';
+  var rows=[];
+  items.forEach(function(it,i){
+    var st=startOfHijri(y,it[1]),day=st+it[2]-1;
+    rows.push({i:i,hm:it[1],day:day});
+    o+='<div class="kv"><span>'+it[0]+'</span><b>'+fD(day,true)+'</b><span class="sm" id="occv'+i+'" style="display:block;margin-top:2px"></span></div>';
+  });
+  o+='<div class="sm" style="margin-top:6px">حساب الأشهر والمناسبات بمعايير الأستاذ سفيان زعيم (الاستطالة بـβ + المكث + قوس النور + ارتفاع القمر + قوس الرؤية). «عودة 2004» عمود مقارنة تحت ولا يغيّر الحكم. الحكم المعروض هو حكم مساء بداية الشهر الذي فيه المناسبة. الإعلان الرسمي في بلدك هو المعتمد.</div></div>';
   $('hjOccOut').innerHTML=o;
+  var k=0;
+  function step(){
+    if(k>=rows.length)return;
+    var r=rows[k++];var el=$('occv'+r.i);
+    try{
+      var cj=HJ.jdFromDate(HJ.conjunctionDate(kOf(y,r.hm)));
+      var e=evening(startOfHijri(y,r.hm)-1,cj);
+      var h=modelById(HISM).f(e), c=modelById('comp').f(e);
+      var z=(String(c.val).match(/فئة\s*([A-D])/)||[])[1];
+      if(el)el.innerHTML='<span style="color:'+(h.cls==='y'?'#7ee2a8':(h.cls==='o'?'#ffd166':'#ff8a8a'))+';font-weight:700">'+esc(h.v.split(':')[0])+'</span>'+(z?' · <span style="opacity:.8">عودة '+z+' (مقارنة)</span>':'');
+    }catch(err){}
+    setTimeout(step,0);
+  }
+  setTimeout(step,0);
 }
 var MNS=['محرم','صفر','ربيع1','ربيع2','جماد1','جماد2','رجب','شعبان','رمضان','شوال','ذو ق','ذو ح'];
 var GMS=['ينا','فبر','مار','أبر','ماي','يون','يول','غشت','شت','أكت','نون','دجن'];
@@ -497,7 +518,7 @@ function renderCal(){
   }
   out.innerHTML=seg+'<table class="cal">'+head+cells+'</table>';
   $('hjCalT').textContent=title;
-  $('hjCalM').textContent=modelById(MODEL).n;
+  $('hjCalM').textContent=modelById(HISM).n+' (وعودة تحت كمقارنة فقط)';
   $('hjCalOcc').innerHTML=occL.length?('المناسبات هذا الشهر: '+occL.join(' · ')):'';
   $('hjCalG').onclick=function(){if(CAL.mode!=='g'){CAL.mode='g';renderCal();}};
   $('hjCalH').onclick=function(){if(CAL.mode!=='h'){CAL.mode='h';renderCal();}};
@@ -603,7 +624,7 @@ var built=false;
 window.hjOpen=function(){
   if(built){refreshAll();return;}
   fetch('hijri/cities.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
-    DB=j;built=true;try{MODEL=localStorage.getItem('hjModel')||'odeh';}catch(e){}
+    DB=j;built=true;try{MODEL=localStorage.getItem('hjModel')||HISM;}catch(e){}
     var sec=$('pg-hijri');
     sec.insertAdjacentHTML('afterbegin',CSS);
     var tg=tabFromDn(Math.round(Date.now()/864e5));
