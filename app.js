@@ -787,7 +787,7 @@ var GLCITY=null;
 function glCityList(){
   if(GLCITY)return GLCITY;
   var out=[],seen={};
-  (window.CAPS||[]).forEach(function(c){var k='c|'+c[0];if(seen[k])return;seen[k]=1;out.push({cap:c[0],n:c[1],tz:c[4],lat:c[2],lon:c[3]});});
+  (window.CAPS||[]).forEach(function(c){var k='c|'+c[0];if(seen[k])return;var gk='g|'+(+c[2]).toFixed(1)+'|'+(+c[3]).toFixed(1);if(seen[gk])return;seen[k]=1;seen[gk]=1;out.push({cap:c[0],n:c[1],tz:c[4],lat:c[2],lon:c[3]});});
   try{
     var all=[];
     Object.keys(DB.ctry).forEach(function(cc){
@@ -799,7 +799,7 @@ function glCityList(){
       });
     });
     all.sort(function(a,b){return b.p-a.p;});
-    all.slice(0,300).forEach(function(c){var k=c.cap+'|'+c.n;if(seen[k])return;seen[k]=1;out.push(c);});
+    all.slice(0,400).forEach(function(c){var k=c.cap+'|'+c.n;if(seen[k])return;var gk='g|'+c.lat.toFixed(1)+'|'+c.lon.toFixed(1);if(seen[gk])return;seen[k]=1;seen[gk]=1;out.push(c);});
   }catch(e){}
   return (GLCITY=out);
 }
