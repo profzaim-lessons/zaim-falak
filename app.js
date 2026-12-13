@@ -783,28 +783,66 @@ function glTz(f,lat,lon){
   var tzid=best?DB.tz[best[4]]:'UTC';
   var zs={};if(cc&&DB.ctry[cc])DB.ctry[cc][1].forEach(function(c){zs[c[4]]=1;});
   return (GLTZC[key]={tz:tzid,id:tzid,nc:Object.keys(zs).length});}
+var GLCITY=null;
+function glCityList(){
+  if(GLCITY)return GLCITY;
+  var out=[],seen={};
+  (window.CAPS||[]).forEach(function(c){var k='c|'+c[0];if(seen[k])return;seen[k]=1;out.push({cap:c[0],n:c[1],tz:c[4],lat:c[2],lon:c[3]});});
+  try{
+    var all=[];
+    Object.keys(DB.ctry).forEach(function(cc){
+      var nm=coName(cc);
+      DB.ctry[cc][1].forEach(function(c){
+        if(c[0].indexOf('http')>-1)return;
+        var pop=c[5]||0;if(pop<250000)return;
+        all.push({cap:c[1]||c[0],n:nm,tz:DB.tz[c[4]]||'UTC',lat:c[2],lon:c[3],p:pop});
+      });
+    });
+    all.sort(function(a,b){return b.p-a.p;});
+    all.slice(0,300).forEach(function(c){var k=c.cap+'|'+c.n;if(seen[k])return;seen[k]=1;out.push(c);});
+  }catch(e){}
+  return (GLCITY=out);
+}
 function glList(){
-  var now=glNow(),S=glSun(now),Rd=Math.PI/180,sd=Math.sin(S.dec*Rd),cd=Math.cos(S.dec*Rd),rise=[],set=[];
-  (window.CAPS||[]).forEach(function(c){
-    var lat=c[2],lon=c[3],sp=Math.sin(lat*Rd),cp=Math.cos(lat*Rd),H=((lon-S.lon+540)%360)-180;
-    var h=Math.asin(sp*sd+cp*cd*Math.cos(H*Rd))/Rd,c0=(Math.sin(-0.8333*Rd)-sp*sd)/(cp*cd);
-    if(c0<-1||c0>1)return;
-    var H0=Math.acos(c0)/Rd,morning=H<0,mins=morning?(-H0-H)*4:(H0-H)*4;
-    if(h<-6)return;if(h>0&&Math.abs(mins)>30)return; /* الشفق المدني (0° إلى −6°) + خلال 30 دقيقة من الشروق/الغروب */
-    var t=glEvt(lat,lon,now+mins*60000);
-    var ph=h>0?'الشمس فوق الأفق':h>-0.8333?'عند الأفق':'شفق مدني';
-    (morning?rise:set).push({cap:c[0],n:c[1],tz:c[4],h:h,ph:ph,g:(/^(موريشيوس|سيشل|جزر القمر|مدغشقر|الرأس الأخضر|ساو تومي وبرينسيبي)$/.test(c[1])?2:glGrp(lon,lat)),y:lat,lo:lon,t:t});
+  var now=glNow(),S=glSun(now),Rd=Math.PI/180,list=glCityList();
+  var rows=[];
+  list.forEach(function(c){
+    var lat=c.lat,lon=c.lon,sp=Math.sin(lat*Rd),cp=Math.cos(lat*Rd);
+    if(Math.abs(cp)<1e-9)return;
+    var sd=Math.sin(S.dec*Rd),cd=Math.cos(S.dec*Rd),H=((lon-S.lon+540)%360)-180;
+    var c0=(Math.sin(-0.8333*Rd)-sp*sd)/(cp*cd);
+    if(c0<-1||c0>1)return;                          /* ليل أو نهار قطبي: لا حدث */
+    var H0=Math.acos(c0)/Rd;
+    var mR=(-H0-H)*4,mS=(H0-H)*4;                    /* بالدقائق، موجب = بعد، سالب = منذ */
+    mR=((mR%1440)+1440)%1440;if(mR>720)mR-=1440;
+    mS=((mS%1440)+1440)%1440;if(mS>720)mS-=1440;
+    var tR=glEvt(lat,lon,now+mR*60000),tS=glEvt(lat,lon,now+mS*60000);
+    rows.push({cap:c.cap,n:c.n,tz:c.tz,y:lat,lo:lon,
+      rise:{t:tR,d:tR-now},set:{t:tS,d:tS-now}});
   });
-  rise.sort(function(a,b){return a.t-b.t;});set.sort(function(a,b){return a.t-b.t;});
-  function fmt(it,r){
-    var d=it.t-now,rel=Math.abs(d)<30000?(r?'الشمس تشرق الآن':'الشمس تغرب الآن'):d>0?((r?'ستشرق الشمس بعد ':'ستغرب الشمس بعد ')+glSpan(d)):((r?'شرقت الشمس منذ ':'غربت الشمس منذ ')+glSpan(d));
-    var zn=localDn(now,it.tz),zd=localDn(it.t,it.tz),zdm=zd<zn?' (أمس)':zd>zn?' (غدًا)':'',zt=fT(it.t,it.tz,false)+zdm,zo=tzOff(it.t,it.tz);
+  /* نافذة تتوسع تلقائيًا حتى نجد شروقًا وغروبًا معًا، وما نطبعش صفرًا أبدًا */
+  var W=15,rise=[],set=[];
+  function pick(w){
+    rise=[];set=[];
+    rows.forEach(function(r){
+      if(Math.abs(r.rise.d)<=w*60000)rise.push({cap:r.cap,n:r.n,tz:r.tz,t:r.rise.t,y:r.y,lo:r.lo,ty:'rise'});
+      if(Math.abs(r.set.d)<=w*60000)set.push({cap:r.cap,n:r.n,tz:r.tz,t:r.set.t,y:r.y,lo:r.lo,ty:'set'});
+    });
+    rise.sort(function(a,b){return Math.abs(a.t-now)-Math.abs(b.t-now);});
+    set.sort(function(a,b){return Math.abs(a.t-now)-Math.abs(b.t-now);});
+  }
+  pick(W);
+  while((rise.length<6||set.length<6)&&W<720){W*=2;pick(W);}
+  function row(it){
+    var d=it.t-now,rel=Math.abs(d)<60000?'الآن':(d>0?'بعد ':'منذ ')+glSpan(d);
+    var zn=localDn(now,it.tz),zd=localDn(it.t,it.tz),zdm=zd<zn?' (أمس)':zd>zn?' (غدًا)':'';
+    var zt=fT(it.t,it.tz,false)+zdm,zo=tzOff(it.t,it.tz);
     var badge='<span style="display:inline-block;direction:ltr;font-size:14px;font-weight:bold;color:#0b1330;background:#f3d27a;border-radius:8px;padding:1px 7px;margin-inline-start:6px">'+offLabel(zo)+'</span>';
-    var la=nf(Math.abs(it.y),1),lo=nf(Math.abs(it.lo),1);
-    return '<div style="padding:10px 0;border-bottom:1px solid #ffffff1c"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span><b style="color:#fff;font-size:19px">'+esc(it.cap)+'</b> <span style="color:#9fb0d8;font-size:14px">· '+esc(it.n)+'</span></span><span style="white-space:nowrap"><b style="color:#f3d27a;direction:ltr;display:inline-block;font-size:23px">'+zt+'</b>'+badge+'</span></div><div style="color:#fff;font-size:16px;margin-top:3px"><b>'+rel+'</b></div><div style="color:#c3d0ee;font-size:14px;margin-top:2px">'+it.ph+' · '+GLG[it.g]+' · الساعة الآن هناك: <b style="direction:ltr;display:inline-block">'+fT(now,it.tz,false)+'</b> · '+la+'° '+(it.y>=0?'شمالًا':'جنوبًا')+' · '+lo+'° '+(it.lo>=0?'شرقًا':'غربًا')+'</div></div>';}
-  function lst(a,r){if(!a.length)return '<div style="font-size:15px;color:#c3d0ee">لا توجد عاصمة قريبة من الشروق/الغروب في هذه اللحظة.</div>';var h='';a.forEach(function(x){h+=fmt(x,r);});return h;}
+    return '<div style="padding:9px 0;border-bottom:1px solid #ffffff1c"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span><b style="color:#fff;font-size:18px">'+esc(it.cap)+'</b> <span style="color:#9fb0d8;font-size:13px">· '+esc(it.n)+'</span></span><span style="white-space:nowrap"><b style="color:#f3d27a;direction:ltr;display:inline-block;font-size:21px">'+zt+'</b>'+badge+'</span></div><div style="color:#fff;font-size:15px;margin-top:2px"><b>'+rel+'</b> <span style="color:#c3d0ee;font-size:13px">· '+nf(Math.abs(it.y),1)+'° '+(it.y>=0?'شمالًا':'جنوبًا')+'</span></div></div>';
+  }
+  function lst(a){return a.length?a.map(row).join(''):'<div style="font-size:15px;color:#c3d0ee">لا مدينة في هذه النافذة.</div>';}
   var tzs=CITY?CITY.tz:'UTC';
-  var e=document.getElementById('hjGlLists');if(e)e.innerHTML=glMoonCard(now)+glSunCard(now,S,tzs)+'<div class="card" style="padding:12px"><h3 style="margin:0 0 6px;font-size:21px;color:#f3d27a">عواصم الدول عند الشروق والغروب '+(GL.live?'الآن':'في اللحظة المعروضة')+'</h3><div style="font-size:14.5px;color:#c3d0ee;line-height:1.7">سطر واحد لكل دولة، باسم عاصمتها. تظهر العاصمة إذا كانت الشمس فيها بين 0° و−6° تحت الأفق (الشفق المدني)، أو إذا شرقت/غربت قبل أقل من 30 دقيقة أو ستشرق/تغرب بعد أقل من 30 دقيقة. الوقت الكبير هو الوقت المحلي للعاصمة مع فرق GMT، وتحته المدة منذ/بعد الشروق أو الغروب بالساعة والدقيقة، محسوبة عدديًا عند ارتفاع −0.8333° من موقع العاصمة نفسها. الترتيب حسب موعد الحدث من الأبكر إلى الأحدث.</div></div><div class="card" style="padding:12px"><h4 style="font-size:19px;margin:0 0 4px">الشروق ('+rise.length+')</h4>'+lst(rise,true)+'</div><div class="card" style="padding:12px"><h4 style="font-size:19px;margin:0 0 4px">الغروب ('+set.length+')</h4>'+lst(set,false)+'</div>';
+  var e=document.getElementById('hjGlLists');if(e)e.innerHTML=glMoonCard(now)+glSunCard(now,S,tzs)+'<div class="card" style="padding:12px"><h3 style="margin:0 0 6px;font-size:21px;color:#f3d27a">الشروق والغروب الآن: العواصم والمدن الكبرى</h3><div style="font-size:14.5px;color:#c3d0ee;line-height:1.7">العواصم كلها + أكبر المدن في العالم (أكثر من 250 ألف نسمة)، كل سطر: المدينة والدولتها، الوقت المحلي مع فرق GMT، والمدة بعد/منذ الحدث. النافذة تبدأ بـ±15 دقيقة وتتوسع تلقائيًا حتى يوجد شروق وغروب، فلا يبقى القسم فارغًا. تُحسب اللحظة عدديًا عند ارتفاع −0.8333° من موقع المدينة نفسها.</div></div><div class="card" style="padding:12px"><h4 style="font-size:19px;margin:0 0 4px">الشروق ('+rise.length+')</h4>'+lst(rise)+'</div><div class="card" style="padding:12px"><h4 style="font-size:19px;margin:0 0 4px">الغروب ('+set.length+')</h4>'+lst(set)+'</div>';
   var tt=document.getElementById('hjGlNow');if(tt)tt.innerHTML=(GL.live?'الوقت الحالي':'الوقت المعروض')+' (UTC): '+new Date(now).toISOString().slice(0,16).replace('T',' ')+' · الشمس فوق خط العرض '+nf(S.dec,1)+'° وخط الطول '+nf(S.lon,1)+'°';
   glSyncT();
 }
