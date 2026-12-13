@@ -783,6 +783,13 @@ function glTz(f,lat,lon){
   var tzid=best?DB.tz[best[4]]:'UTC';
   var zs={};if(cc&&DB.ctry[cc])DB.ctry[cc][1].forEach(function(c){zs[c[4]]=1;});
   return (GLTZC[key]={tz:tzid,id:tzid,nc:Object.keys(zs).length});}
+var GLBORO={'new york city':{cap:'نيويورك',n:'الولايات المتحدة',tz:'America/New_York',lat:40.7143,lon:-74.006,p:8804190},
+ 'new york':{cap:'نيويورك',n:'الولايات المتحدة',tz:'America/New_York',lat:40.7143,lon:-74.006,p:8804190},
+ 'brooklyn':{cap:'نيويورك',n:'الولايات المتحدة',tz:'America/New_York',lat:40.7143,lon:-74.006,p:8804190},
+ 'queens':{cap:'نيويورك',n:'الولايات المتحدة',tz:'America/New_York',lat:40.7143,lon:-74.006,p:8804190},
+ 'the bronx':{cap:'نيويورك',n:'الولايات المتحدة',tz:'America/New_York',lat:40.7143,lon:-74.006,p:8804190},
+ 'staten island':{cap:'نيويورك',n:'الولايات المتحدة',tz:'America/New_York',lat:40.7143,lon:-74.006,p:8804190},
+ 'manhattan':{cap:'نيويورك',n:'الولايات المتحدة',tz:'America/New_York',lat:40.7143,lon:-74.006,p:8804190}};
 var GLCITY=null;
 function glCityList(){
   if(GLCITY)return GLCITY;
@@ -795,11 +802,14 @@ function glCityList(){
       DB.ctry[cc][1].forEach(function(c){
         if(c[0].indexOf('http')>-1)return;
         var pop=c[5]||0;if(pop<250000)return;
-        all.push({cap:c[1]||c[0],n:nm,tz:DB.tz[c[4]]||'UTC',lat:c[2],lon:c[3],p:pop});
+        var ar=c[1]||'';if(!ar)return;                 /* بلا اسم عربي: ما نعرضوهش بالحروف اللاتينية */
+        var lo=c[0].toLowerCase(),b=GLBORO[lo];
+        if(b){all.push({cap:b.cap,n:b.n,tz:b.tz,lat:b.lat,lon:b.lon,p:b.p,key:'boro'});return;}
+        all.push({cap:ar,n:nm,tz:DB.tz[c[4]]||'UTC',lat:c[2],lon:c[3],p:pop});
       });
     });
     all.sort(function(a,b){return b.p-a.p;});
-    all.slice(0,400).forEach(function(c){var k=c.cap+'|'+c.n;if(seen[k])return;var gk='g|'+c.lat.toFixed(1)+'|'+c.lon.toFixed(1);if(seen[gk])return;seen[k]=1;seen[gk]=1;out.push(c);});
+    all.slice(0,600).forEach(function(c){var k=c.key||(c.cap+'|'+c.n);if(seen[k])return;var gk='g|'+(+c.lat).toFixed(1)+'|'+(+c.lon).toFixed(1);if(seen[gk])return;seen[k]=1;seen[gk]=1;out.push(c);});
   }catch(e){}
   return (GLCITY=out);
 }
