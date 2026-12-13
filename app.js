@@ -458,7 +458,7 @@ function renderOcc(){
     rows.push({i:i,hm:it[1],day:day});
     o+='<div class="kv"><span>'+it[0]+'</span><b>'+fD(day,true)+'</b><span class="sm" id="occv'+i+'" style="display:block;margin-top:2px"></span></div>';
   });
-  o+='<div class="sm" style="margin-top:6px">حساب الأشهر والمناسبات بمعايير الأستاذ سفيان زعيم (الاستطالة بـβ + المكث + قوس النور + ارتفاع القمر + قوس الرؤية). «عودة 2004» عمود مقارنة تحت ولا يغيّر الحكم. الحكم المعروض هو حكم مساء بداية الشهر الذي فيه المناسبة. الإعلان الرسمي في بلدك هو المعتمد.</div></div>';
+  o+='<div class="sm" style="margin-top:6px">المعروض جنب كل مناسبة: حكم <b>الليلة التي قبل بداية الشهر</b> — وهي اللي كيفشل بأحد الضوابط، وبعدها يبان الهلال فتبدأ الشهر. الحساب بمعايير الأستاذ سفيان زعيم (الاستطالة بـβ + المكث + قوس النور + ارتفاع القمر + قوس الرؤية). «عودة 2004» عمود مقارنة تحت ولا يغيّر الحكم. الحكم المعروض هو حكم مساء بداية الشهر الذي فيه المناسبة. الإعلان الرسمي في بلدك هو المعتمد.</div></div>';
   $('hjOccOut').innerHTML=o;
   var k=0;
   function step(){
@@ -466,10 +466,10 @@ function renderOcc(){
     var r=rows[k++];var el=$('occv'+r.i);
     try{
       var cj=HJ.jdFromDate(HJ.conjunctionDate(kOf(y,r.hm)));
-      var e=evening(startOfHijri(y,r.hm)-1,cj);
+      var e=evening(startOfHijri(y,r.hm)-2,cj);
       var h=modelById(HISM).f(e), c=modelById('comp').f(e);
       var z=(String(c.val).match(/المنطقة\s*([A-F])/)||[])[1];
-      if(el)el.innerHTML='<span style="color:'+(h.cls==='y'?'#7ee2a8':(h.cls==='o'?'#ffd166':'#ff8a8a'))+';font-weight:700">'+esc(h.v.split(':')[0])+'</span>'+' <span style="opacity:.75">· استطالة '+nf(e.e.elongG,1)+'° · مكث '+nf(e.lag,0)+' د · ارتفاع '+nf(e.e.alt,1)+'° · قوس النور '+nf(e.e.ARCL,1)+'°</span>'+(z?' · <span style="opacity:.8">عودة '+z+' (مقارنة)</span>':'');
+      if(el)el.innerHTML='<span style="color:'+(h.cls==='y'?'#7ee2a8':(h.cls==='o'?'#ffd166':'#ff8a8a'))+';font-weight:700">'+esc(h.v)+'</span>'+' <span style="opacity:.75">· استطالة '+nf(e.e.elongG,1)+'° · مكث '+nf(e.lag,0)+' د · ارتفاع '+nf(e.e.alt,1)+'° · قوس النور '+nf(e.e.ARCL,1)+'°</span>'+(z?' · <span style="opacity:.8">عودة '+z+' (مقارنة)</span>':'')+' <span style="opacity:.7">· بداية الشهر بعدها</span>';
     }catch(err){}
     setTimeout(step,0);
   }
