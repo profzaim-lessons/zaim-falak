@@ -468,7 +468,7 @@ function renderOcc(){
       var cj=HJ.jdFromDate(HJ.conjunctionDate(kOf(y,r.hm)));
       var e=evening(startOfHijri(y,r.hm)-1,cj);
       var h=modelById(HISM).f(e), c=modelById('comp').f(e);
-      var z=(String(c.val).match(/فئة\s*([A-D])/)||[])[1];
+      var z=(String(c.val).match(/المنطقة\s*([A-F])/)||[])[1];
       if(el)el.innerHTML='<span style="color:'+(h.cls==='y'?'#7ee2a8':(h.cls==='o'?'#ffd166':'#ff8a8a'))+';font-weight:700">'+esc(h.v.split(':')[0])+'</span>'+' <span style="opacity:.75">· استطالة '+nf(e.e.elongG,1)+'° · مكث '+nf(e.lag,0)+' د · ارتفاع '+nf(e.e.alt,1)+'° · قوس النور '+nf(e.e.ARCL,1)+'°</span>'+(z?' · <span style="opacity:.8">عودة '+z+' (مقارنة)</span>':'');
     }catch(err){}
     setTimeout(step,0);
