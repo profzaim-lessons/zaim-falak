@@ -98,7 +98,7 @@ var HIS_RULE={
   ageH:24,       // عمر الهلال بالساعات — يُعرض فقط
   ageGates:false // هل عمر الهلال شرط قاطع؟ لم يُحسم
 };
-HIS_RULE.band=1;HIS_RULE.bandLag=10;
+HIS_RULE.band=0.5;HIS_RULE.bandLag=5;
 try{var _bd=parseFloat(localStorage.getItem('hjBandDeg'));if(isFinite(_bd)&&_bd>=0)HIS_RULE.band=_bd;}catch(e){}
 try{var _bm=parseFloat(localStorage.getItem('hjBandMin'));if(isFinite(_bm)&&_bm>=0)HIS_RULE.bandLag=_bm;}catch(e){}
 var HIS_SRC={elong:'الشرط المعتمد في التطبيق (الاستطالة المحسوبة بـβ)',lagMin:'ابن عبد الرازق المراكشي، العذب الزلال',arcl:'العلمي الحسني (نظمه في التوقيت، شرحه خربوش الإفراني)',moonAlt:'ابن عبد الرازق المراكشي، العذب الزلال',sunDep:'ابن عبد الرازق المراكشي، العذب الزلال (قوس الرؤية بالتعريف المغربي)',ageH:'البتاني/البيروني — يُعرض فقط'};
