@@ -434,15 +434,21 @@ function draw(){
     if(sp.x>-30&&sp.y>-30&&sp.x<sz.x+30&&sp.y<sz.y+30){
       var snm=W.place.name||'المكان المختار',sfp=fp+2;
       ctx.font='700 '+sfp+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
-      var sw2=ctx.measureText(snm).width;if(/[\u0600-\u06FF]/.test(snm))sw2=sw2*1.35+12;
-      var sx0=sp.x+12,sy0=sp.y-sfp-8,sx1=sx0+sw2+12,sy1=sy0+sfp+16;
-      if(sx1>sz.x-8){sx0=sp.x-sw2-24;sx1=sx0+sw2+12;}
+      var sw2=ctx.measureText(snm).width;if(/[\u0600-\u06FF]/.test(snm))sw2=sw2*1.08+4;
+      /* النص يُرسم من المرساة إلى اليمين: نجرب يمين النقطة ثم يسارها، ونفضّل ما يدخل في الإطار ويقع على البر */
+      var candBox=[];
+      if(sp.x+22+sw2<=sz.x-8)candBox.push({ax:sp.x+22,x0:sp.x+22,x1:sp.x+22+sw2});
+      if(sp.x-22-sw2>=8)candBox.push({ax:sp.x-22-sw2,x0:sp.x-22-sw2,x1:sp.x-22});
+      if(!candBox.length)candBox.push({ax:Math.max(8,sz.x-8-sw2),x0:Math.max(8,sz.x-8-sw2),x1:Math.max(8,sz.x-8-sw2)+sw2});
+      var pickBox=candBox.filter(function(b){return isLandPx((b.x0+b.x1)/2,sp.y-sfp*0.2);})[0]||candBox[0];
+      var ax=pickBox.ax,sx0=pickBox.x0,sx1=pickBox.x1;
+      var sy0=sp.y-sfp-8,sy1=sy0+sfp+16;
       if(sy0<8){sy0=sp.y+12;sy1=sy0+sfp+16;}
       ctx.beginPath();ctx.arc(sp.x,sp.y,sfp*1.15,0,6.2832);ctx.lineWidth=1.6;ctx.strokeStyle='rgba(255,77,109,.85)';ctx.stroke();
       ctx.beginPath();ctx.arc(sp.x,sp.y,sfp*0.55,0,6.2832);ctx.fillStyle='#ff4d6d';ctx.fill();
       ctx.lineWidth=2;ctx.strokeStyle='#ffffff';ctx.stroke();
-      ctx.lineWidth=3.6;ctx.strokeStyle='rgba(0,0,0,.9)';ctx.strokeText(snm,sx0+6,sy0+sfp*0.6+2);
-      ctx.fillStyle='#ffd9e0';ctx.fillText(snm,sx0+6,sy0+sfp*0.6+2);
+      ctx.lineWidth=3.6;ctx.strokeStyle='rgba(0,0,0,.9)';ctx.strokeText(snm,ax,sy0+sfp*0.6+2);
+      ctx.fillStyle='#ffd9e0';ctx.fillText(snm,ax,sy0+sfp*0.6+2);
       occ.push(sx0,sy0,sx1,sy1);
       ctx.font='700 '+fp+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
       ctx.textBaseline='middle';ctx.textAlign='left';
