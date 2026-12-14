@@ -852,7 +852,7 @@ function glCityNext(lat,lon,now){
 function glDur(ms){var m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),d=m%60;return (h?h+' س ':'')+d+' د';}
 function glSunCard(now,S,tzs){
   var near=glNearest(S.dec,S.lon,12),lat=S.dec,lon=S.lon;
-  var where=near?'فوق أرض '+esc(near.a)+' أو قريبًا منها':'فوق البحر أو المحيط';
+  var where=near?'فوق أرض '+esc(wname(near))+' أو قريبًا منها':'فوق البحر أو المحيط';
   var h='<div class="card" style="padding:12px"><h3 style="margin:0 0 6px;font-size:21px;color:#f3d27a">أين الشمس الآن؟</h3>'
    +'<div style="font-size:17px;color:#fff;line-height:1.8">الشمس عمودية تمامًا على النقطة: خط العرض <b style="direction:ltr;display:inline-block;color:#f3d27a">'+nf(Math.abs(lat),1)+'°'+(lat>=0?'N':'S')+'</b> وخط الطول <b style="direction:ltr;display:inline-block;color:#f3d27a">'+nf(Math.abs(lon),1)+'°'+(lon>=0?'E':'W')+'</b>، '+where+'. هي النقطة الصفراء على الخريطة.</div>';
   if(CITY&&CITY.lat!=null){
@@ -890,6 +890,25 @@ var GLBORO={'new york city':{cap:'نيويورك',n:'الولايات المتح
  'staten island':{cap:'نيويورك',n:'الولايات المتحدة',tz:'America/New_York',lat:40.7143,lon:-74.006,p:8804190},
  'manhattan':{cap:'نيويورك',n:'الولايات المتحدة',tz:'America/New_York',lat:40.7143,lon:-74.006,p:8804190}};
 var GLCITY=null;
+var __enIso=null;
+function __isoFromEn(e){
+  if(!e)return null;
+  try{
+    if(!__enIso){var m={};var dn=null;try{dn=new Intl.DisplayNames(['en'],{type:'region'});}catch(x){}
+      if(dn){for(var a=65;a<=90;a++)for(var b=65;b<=90;b++){var cd=String.fromCharCode(a)+String.fromCharCode(b);var nm=null;try{nm=dn.of(cd);}catch(x){}if(nm&&nm!==cd&&!m[nm.toLowerCase()])m[nm.toLowerCase()]=cd;}}
+      __enIso=m;}
+    var k=String(e).toLowerCase();
+    if(__enIso[k])return __enIso[k];
+    for(var kk in __enIso){if(kk.indexOf(k)===0||k.indexOf(kk)===0)return __enIso[kk];}
+  }catch(x){}
+  return null;
+}
+function wname(f){
+  try{if(!window.I18N||I18N.lang==='ar')return f.a;
+    var iso=__isoFromEn(f.e||'');
+    if(iso){var ln=coName(iso);if(ln)return ln;}
+    return f.e||f.a;}catch(x){return f.a;}
+}
 function latByCoord(la,lo){
   try{if(!window.__cidx){var idx=[];for(var cc in DB.ctry){var L=DB.ctry[cc][1]||[];for(var i=0;i<L.length;i++){var c=L[i];if(!c[0]||String(c[0]).indexOf('http')>-1)continue;idx.push([+c[2],+c[3],c[0],cc]);}}window.__cidx=idx;}
     var best=null,bd=0.12;for(var k=0;k<window.__cidx.length;k++){var e=window.__cidx[k];var d=Math.abs(e[0]-la)+Math.abs(e[1]-lo);if(d<bd){bd=d;best=e;}}
@@ -1145,7 +1164,7 @@ function glInfo(f){
     function pick(t0){var best=null;for(var k=-1;k<=1;k++){var t=glEvt(lat,lon,t0+k*864e5);if(localDn(t,tz)===nowDn)best=t;}return best;}
     var R=pick(r0),Sx=pick(s0);var lab=offName(tzOff(now,tz));
     txt='شروق اليوم: <b style="direction:ltr;display:inline-block;color:#f3d27a">'+(R?fT(R,tz,false):'—')+'</b> · غروب اليوم: <b style="direction:ltr;display:inline-block;color:#f3d27a">'+(Sx?fT(Sx,tz,false):'—')+'</b><br><span class="sm">بتوقيت '+lab+'</span>';}
-  var e=$('hjGlInfo');if(e)e.innerHTML='<div class="card" style="border-color:#d4af37"><b style="color:#f3d27a;font-size:16px">'+esc(f.a)+'</b> <span class="sm">· الآن: '+ph+' (ارتفاع الشمس '+nf(h,1)+'°)</span><div style="margin-top:4px;line-height:1.9">'+txt+'</div><div class="sm" style="margin-top:2px">نقطة الدولة المرجعية فقط؛ مدن أخرى فيها قد تختلف.</div></div>';
+  var e=$('hjGlInfo');if(e)e.innerHTML='<div class="card" style="border-color:#d4af37"><b style="color:#f3d27a;font-size:16px">'+esc(wname(f))+'</b> <span class="sm">· الآن: '+ph+' (ارتفاع الشمس '+nf(h,1)+'°)</span><div style="margin-top:4px;line-height:1.9">'+txt+'</div><div class="sm" style="margin-top:2px">نقطة الدولة المرجعية فقط؛ مدن أخرى فيها قد تختلف.</div></div>';
   GL.sel={lat:f.y,lon:f.x,n:f.a};GL.dirty=1;
 }
 /* نقر على خط الشفق: يحدد الجانب من إشارة زاوية الساعة H (سالبة = قبل الظهر = جهة الشروق) */
@@ -1165,7 +1184,7 @@ function glMoon(ms){var jd=jdOfMs(ms),m=HJ.moonPos(jd),s=HJ.sunAlt(jd,0,0);var l
 function glMoonDot(x,X,Y,dp){
   var g=x.createRadialGradient(X,Y,0,X,Y,20*dp);g.addColorStop(0,'rgba(225,238,255,.95)');g.addColorStop(1,'rgba(200,220,255,0)');x.fillStyle=g;x.beginPath();x.arc(X,Y,20*dp,0,6.3);x.fill();
   x.beginPath();x.arc(X,Y,6.5*dp,0,6.3);x.fillStyle='#eef2fb';x.fill();x.strokeStyle='#0a1228';x.lineWidth=1.8*dp;x.stroke();
-  x.font='700 '+Math.round(11*dp)+'px "Noto Naskh Arabic",sans-serif';x.textAlign='center';x.lineJoin='round';x.strokeStyle='rgba(0,0,20,.92)';x.lineWidth=3*dp;x.strokeText('القمر',X,Y-11*dp);x.fillStyle='#eef2fb';x.fillText('القمر',X,Y-11*dp);}
+  x.font='700 '+Math.round(11*dp)+'px "Noto Naskh Arabic",sans-serif';x.textAlign='center';x.lineJoin='round';x.strokeStyle='rgba(0,0,20,.92)';x.lineWidth=3*dp;var ml=(window.I18N&&I18N.tr)?(I18N.tr('القمر')||'القمر'):'القمر';x.strokeText(ml,X,Y-11*dp);x.fillStyle='#eef2fb';x.fillText(ml,X,Y-11*dp);}
 function glSpan(ms){var m=Math.round(Math.abs(ms)/60000);if(m<1)return 'أقل من دقيقة';var h=Math.floor(m/60),d=m%60,p=[];
   if(h)p.push(h===1?'ساعة':h===2?'ساعتين':h<=10?h+' ساعات':h+' ساعة');
   if(d)p.push(d===1?'دقيقة':d===2?'دقيقتين':d<=10?d+' دقائق':d+' دقيقة');
@@ -1174,7 +1193,7 @@ function glMoonCard(now){
   var M=glMoon(now),jd=jdOfMs(now),near=glNearest(M.lat,M.lon,6),lat=M.lat,lon=M.lon,cn='';
   var ph=M.k<0.02?'محاق (لا يُرى)':M.el>150?'بدر':M.waxing?(M.k<0.5?'هلال متزايد':'أحدب متزايد'):(M.k<0.5?'هلال متناقص':'أحدب متناقص');
   var h='<div class="card" style="padding:12px;border-color:#9fb4e6"><h3 style="margin:0 0 6px;font-size:21px;color:#dfe8ff">أين القمر الآن؟</h3>'
-   +'<div style="font-size:17px;color:#fff;line-height:1.9">القمر في سمت الرأس تمامًا عند النقطة: خط العرض <b style="direction:ltr;display:inline-block;color:#dfe8ff">'+nf(Math.abs(lat),2)+'°'+(lat>=0?'N':'S')+'</b> وخط الطول <b style="direction:ltr;display:inline-block;color:#dfe8ff">'+nf(Math.abs(lon),2)+'°'+(lon>=0?'E':'W')+'</b>، '+(near?'فوق أرض '+esc(near.a)+' أو قريبًا منها':'فوق البحر أو المحيط')+'. هي النقطة الفضية على الخريطة.</div>'
+   +'<div style="font-size:17px;color:#fff;line-height:1.9">القمر في سمت الرأس تمامًا عند النقطة: خط العرض <b style="direction:ltr;display:inline-block;color:#dfe8ff">'+nf(Math.abs(lat),2)+'°'+(lat>=0?'N':'S')+'</b> وخط الطول <b style="direction:ltr;display:inline-block;color:#dfe8ff">'+nf(Math.abs(lon),2)+'°'+(lon>=0?'E':'W')+'</b>، '+(near?'فوق أرض '+esc(wname(near))+' أو قريبًا منها':'فوق البحر أو المحيط')+'. هي النقطة الفضية على الخريطة.</div>'
    +'<div style="font-size:15px;color:#c3d0ee;line-height:1.9;margin-top:4px">البعد عن مركز الأرض: <b style="direction:ltr;display:inline-block">'+Math.round(M.km).toLocaleString('en-US')+' km</b> · الاستطالة عن الشمس: <b style="direction:ltr;display:inline-block">'+nf(M.el,2)+'°</b> · الجزء المضاء: <b style="direction:ltr;display:inline-block">'+nf(M.k*100,1)+'%</b> · '+ph+'</div>';
   if(CITY&&CITY.lat!=null){var tp=HJ.moonTopo(jd,CITY.lat,CITY.lon);var al=tp.alt!=null?tp.alt:tp.h;
     if(al!=null)h+='<div style="font-size:15px;color:#9fe3b0;margin-top:4px">في مدينتك ('+esc(CITY.name)+'): القمر '+(al>=0?'فوق':'تحت')+' الأفق، ارتفاعه الهندسي <b style="direction:ltr;display:inline-block">'+nf(al,1)+'°</b></div>';}
@@ -1248,7 +1267,7 @@ function glGlobeOverlay(){
   var Rv=R*0.97;
   for(var i=0;i<n;i++){
     var f=rk[i],q=proj(f.y,f.x);if(q.z<0.12)continue;
-    var txt=String(f.a),fs=fs0;
+    var txt=String(wname(f)),fs=fs0;
     x.font='700 '+fs+'px "Noto Naskh Arabic",sans-serif';
     var w=x.measureText(txt).width;
     while(w>maxW*0.66&&fs>fsMin){fs-=1;x.font='700 '+fs+'px "Noto Naskh Arabic",sans-serif';w=x.measureText(txt).width;}
@@ -1321,7 +1340,7 @@ function glDrawFlat(){
   /* أسماء الدول */
   var rk=glRank(),n=z<1.5?26:z<2.5?55:z<4?110:rk.length,used=[],dp=W/400;
   x.font='700 '+Math.round((10.5+Math.min(z,3)*.8)*dp)+'px "Noto Naskh Arabic",sans-serif';x.textAlign='center';x.lineJoin='round';
-  for(var i=0;i<Math.min(n,rk.length);i++){var f=rk[i],X=px(f.x),Y=(F.cy-f.y)/(180/z)*H+H/2;if(X<0||X>W||Y<0||Y>H)continue;var w=x.measureText(f.a).width+4,hh=13*dp,ok=true;for(var j=0;j<used.length;j++){var u=used[j];if(Math.abs(X-u[0])<(w+u[2])/2&&Math.abs(Y-u[1])<hh){ok=false;break;}}if(!ok)continue;used.push([X,Y,w]);x.strokeStyle='rgba(0,0,20,.92)';x.lineWidth=3.2*dp;x.strokeText(f.a,X,Y);x.fillStyle='#fff';x.fillText(f.a,X,Y);}
+  for(var i=0;i<Math.min(n,rk.length);i++){var f=rk[i],X=px(f.x),Y=(F.cy-f.y)/(180/z)*H+H/2;if(X<0||X>W||Y<0||Y>H)continue;var lbl=wname(f);var w=x.measureText(lbl).width+4,hh=13*dp,ok=true;for(var j=0;j<used.length;j++){var u=used[j];if(Math.abs(X-u[0])<(w+u[2])/2&&Math.abs(Y-u[1])<hh){ok=false;break;}}if(!ok)continue;used.push([X,Y,w]);x.strokeStyle='rgba(0,0,20,.92)';x.lineWidth=3.2*dp;x.strokeText(lbl,X,Y);x.fillStyle='#fff';x.fillText(lbl,X,Y);}
   /* الشمس والمدينة */
   var S=glSunC();function dot(lat,lon,col,big){var X=px(lon),Y=(F.cy-lat)/(180/z)*H+H/2;if(X<-10||X>W+10||Y<-10||Y>H+10)return;if(big){var g=x.createRadialGradient(X,Y,0,X,Y,20*dp);g.addColorStop(0,'rgba(255,230,120,.95)');g.addColorStop(1,'rgba(255,200,60,0)');x.fillStyle=g;x.beginPath();x.arc(X,Y,20*dp,0,6.3);x.fill();}x.beginPath();x.arc(X,Y,(big?6:5)*dp,0,6.3);x.fillStyle=col;x.fill();x.strokeStyle='#000';x.lineWidth=1.5*dp;x.stroke();}
   dot(S.dec,S.lon,'#ffd84a',true);(function(){var MM=glMoonC(),X=px(MM.lon),Y=(F.cy-MM.lat)/(180/z)*H+H/2;if(X>-20&&X<W+20&&Y>-20&&Y<H+20)glMoonDot(x,X,Y,dp);})();if(CITY)dot(CITY.lat,CITY.lon,'#ff4d6d',false);
@@ -1469,6 +1488,13 @@ window.__falakCityLatin=function(n){
       try{var lat=coName(cc);if(lat&&DB.ctry[cc][0]&&!m[DB.ctry[cc][0]])m[DB.ctry[cc][0]]=lat;}catch(e){}}
       window.__cm=m;}
     var m2=window.__cm;if(m2[n])return m2[n];
+    try{
+      if(!window.__iso){var im={};var dn=null;try{dn=new Intl.DisplayNames(['ar'],{type:'region'});}catch(e){}
+        if(dn){for(var a=65;a<=90;a++)for(var b2=65;b2<=90;b2++){var cd=String.fromCharCode(a)+String.fromCharCode(b2);var nm2=null;try{nm2=dn.of(cd);}catch(e){}if(nm2&&nm2!==cd&&!im[nm2])im[nm2]=cd;}}
+        window.__iso=im;}
+      var iso=window.__iso&&(window.__iso[n]||window.__iso[normAr(n)]);
+      if(iso){var ln=coName(iso);if(ln)return ln;}
+    }catch(e){}
     if(n.slice(0,2)==='\u00b7 '&&m2[n.slice(2)])return '\u00b7 '+m2[n.slice(2)];
     var pp=n.split(' \u2014 ');if(pp.length===2&&m2[pp[0]])return m2[pp[0]];
     return null;}catch(e){return null;}};
