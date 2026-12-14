@@ -245,7 +245,7 @@ if(!G.document)return;
 var SKY=G.SKY,HJ=G.HJ;
 function qs(i){return document.getElementById(i);}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function coName(cc){try{var n=new Intl.DisplayNames(['ar'],{type:'region'});var x=n.of(cc);if(x)return x;}catch(e){}return cc;}
+function coName(cc){var L=(window.I18N&&I18N.lang)||'ar';try{var n=new Intl.DisplayNames([L],{type:'region'});var x=n.of(cc);if(x)return x;}catch(e){}return cc;}
 var SK={cc:null,i:0,iso:null,night:null,t0:0,mins:0,hits:[],DB:null,z:1,px:0,py:0,dragged:false};
 
 function skHtml(){
@@ -268,7 +268,7 @@ function skHtml(){
  +'<div class="card" style="padding:12px"><h3 style="margin:0 0 6px;font-size:18px;color:#f3d27a">الكوكبات الظاهرة الليلة</h3><div id="hjSkyCs"></div></div>'
  +'<div class="sm" style="margin:4px 10px;line-height:1.8">مواقع الكواكب بنموذج Schlyter (دقة تكفي للرصد بالعين المجردة)، والشمس والقمر بنفس محرك التطبيق (Meeus). كل الأوقات بتوقيت المدينة المختارة.</div>';}
 
-function skCityName(c){return esc(c[1]||c[0])+(c[1]?' — '+esc(c[0]):'');}
+function skCityName(c){var AR=(!window.I18N||I18N.lang==='ar');return AR?(esc(c[1]||c[0])+(c[1]?' — '+esc(c[0]):'')):esc(c[0]||c[1]);}
 function skFill(){
  var co=qs('hjSkyCo');if(!co||!SK.DB)return;
  if(!co.dataset.init){co.dataset.init=1;

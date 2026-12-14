@@ -431,7 +431,7 @@ function indExplain(kind,r){
     val=el;
     steps=['نحدد مكان الشمس ومكان القمر في السماء فوق المدينة في هذه الليلة.',
            'الاستطالة هي الزاوية بين الشمس والقمر من عين الراصد: هذه الليلة '+nf(el,2)+'°.',
-           'كناخدو عرض القمر عن مسار الشمس (β = '+sgn(r.e.beta)+nf(Math.abs(r.e.beta),2)+'°) في نفس الحساب، لأن القمر ليس دائمًا على نفس خط الشمس، وهذا يغيّر الزاوية الحقيقية.'];
+           'نأخذ عرض القمر عن مسار الشمس (β = '+sgn(r.e.beta)+nf(Math.abs(r.e.beta),2)+'°) في نفس الحساب، لأن القمر ليس دائمًا على نفس خط الشمس، وهذا يغيّر الزاوية الحقيقية.'];
     res=verdict(el,HIS_RULE.elong,bd,true);
   } else if(kind==='lag'){
     val=lg;
@@ -628,12 +628,12 @@ function renderCal(){
 function mathHtml(){return '<div class="card"><h4>الطريقة والمعادلات</h4><pre>1) الاقتران (القمر الجديد): تقدير أولي بخوارزمية Jean Meeus الفصل 49 (JDE = 2451550.09766 + 29.530588861·k + حدود دورية)، ثم تدقيق بطريقة نيوتن على f(t) = λ☾(t) − λ☉(t) = 0 (خطا الطول الإكليلي الظاهريان) بمعدل 12.1907°/يوم. التحويل من زمن الديناميكا إلى التوقيت العالمي: UT = TT − ΔT.\n2) موضع الشمس والقمر (دقة عالية): الشمس بنظرية VSOP87D (Bretagnon وFrancou) للأرض مع الاضطراب النتوئي Δψ (1980 IAU) والزيغ الضوئي −20.4898″/R. القمر بنظرية ELP/MPP02 (Chapront وFrancou، متوافقة مع DE405) مع Δψ وزمن الضوء. التحويل إلى الاستواء بالميل الحقيقي ε = ε₀ + Δε. الزمن النجمي الظاهري GAST = GMST + Δψ cos ε. المكتبة: astronomia (MIT).\n3) الارتفاع والسمت: sin(h) = sinφ·sinδ + cosφ·cosδ·cosH، مع تصحيح اختلاف المنظر للقمر (Meeus الفصل 40).\n4) غروب الشمس: حين يكون ارتفاع مركز الشمس −0.8333° (انكسار 34′ + نصف القطر 16′)، بطريقة نيوتن.\n5) غروب القمر: حين يكون ارتفاع المركز الظاهري −0.5667° تقريبًا؛ المكث = غروب القمر − غروب الشمس.\n6) الاستطالة: cos E = sinδ₁·sinδ₂ + cosδ₁·cosδ₂·cos(α₁−α₂) بالإحداثيات الاستوائية، وبالإحداثيات البروجية cos E = sinβ☾·sinβ☉ + cosβ☾·cosβ☉·cos(λ☾−λ☉) حيث β عرض القمر عن مسير الشمس وβ☉ ≈ 0. قوس النور ARCL هي الزاوية بين مركزي الشمس والقمر من موقع الراصد؛ قوس الرؤية ARCV = ارتفاع القمر − ارتفاع الشمس.\n7) عرض الهلال: W = SD·(1 − cos ARCL) بالدقائق القوسية، حيث SD نصف القطر الظاهري للقمر (0.2725 × اختلاف المنظر الأفقي).\n8) الجزء المضاء: k = (1 − cos E)/2.\n9) يالوب: q = (ARCV − (11.8371 − 6.3226W + 0.7319W² − 0.1018W³)) / 10، وعودة: V = ARCV − (7.1651 − 6.3226W + 0.7319W² − 0.1018W³)، عند الزمن الأفضل = غروب الشمس + (4/9) المكث.\n10) بداية الشهر المحسوبة: أول مساء بعد الاقتران يحقق شرط النموذج المختار يكون يوم الرصد، واليوم التالي له أول الشهر. ربط الأشهر بالسنوات الهجرية يتم بتقويم جدولي تقريبي ثم يُصحَّح بأقرب اقتران.\n11) «الإثبات الرياضي»: لكل قيمة في تبويب «الهلال عند الغروب» زر يعرض الاشتقاق الفيزيائي والرياضي بالأرقام الفعلية لمدينتك وتاريخك.</pre></div><div class="card"><h4>الدقة والتحقق</h4><div id="hjAcc" class="sm" style="font-size:13px;line-height:1.9"></div></div><div class="card"><h4>المصادر</h4><div class="sm" style="font-size:12.5px;line-height:2">• Jean Meeus، Astronomical Algorithms، الطبعة الثانية (الفصول 25، 40، 47، 49).<br>• Yallop B. D.، NAO Technical Note No. 69 (1997): https://webspace.science.uu.nl/~gent0113/islam/islam_lunvis_method.htm<br>• Odeh M. Sh.، New Criterion for Lunar Crescent Visibility، Experimental Astronomy 18 (2004).<br>• معايير يالوب وعودة بجداولها: https://github.com/hsravat-4590/moon-sighting<br>• حد دانجون 7°: Danjon 1932، ومراجعته في Ilyas وGuessoum: https://astronomycenter.net/pdf/guessoum_2000.pdf<br>• قرارات إسطنبول 1978 (قراءات متفاوتة: «و» أو «أو» بين الارتفاع والاستطالة): https://jurnal.umsu.ac.id/index.php/alhisab/article/download/21764/pdf_1<br>• مابيمس 2021 (3° و6.4°): https://www.brin.go.id/en/news/117816/indonesia-applies-new-criteria-for-determining-the-hijri-month<br>• نظريات الحركة: VSOP87D (Bretagnon وFrancou 1988) وELP/MPP02 (Chapront وFrancou 2003) عبر مكتبة astronomia (رخصة MIT): https://github.com/commenthol/astronomia<br>• التحقق: JPL DE440s (ناسا، بيانات عامة) عبر مكتبة Skyfield (MIT): https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp<br>• المدن والإحداثيات والمناطق الزمنية: GeoNames (cities15000، رخصة CC BY 4.0): https://download.geonames.org/export/dump/</div></div>';}
 var ACC='';
 var HJDN=null;
-function dispNames(){if(!HJDN){try{HJDN=new Intl.DisplayNames(['ar'],{type:'region'});}catch(e){HJDN=null;}}return HJDN;}
+function dispNames(){var L=(window.I18N&&I18N.lang)||'ar';if(!HJDN||HJDN.__l!==L){try{HJDN=new Intl.DisplayNames([L],{type:'region'});HJDN.__l=L;}catch(e){try{HJDN=new Intl.DisplayNames(['ar'],{type:'region'});HJDN.__l='ar';}catch(e2){HJDN=null;}}}return HJDN;}
 function coName(cc){var n=dispNames();if(n){try{var x=n.of(cc);if(x)return x;}catch(e){}}return DB.ctry[cc][0];}
 function normAr(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[ً-ْٰـ]/g,'');}
 function buildPick(){
   var co=$('hjCo');
-  var codes=Object.keys(DB.ctry).sort(function(a,b){return coName(a).localeCompare(coName(b),'ar');});
+  var codes=Object.keys(DB.ctry).sort(function(a,b){return coName(a).localeCompare(coName(b),(window.I18N&&I18N.lang)||'ar');});
   co.innerHTML=codes.map(function(c){return '<option value="'+c+'">'+esc(coName(c))+' ('+DB.ctry[c][1].length+')</option>';}).join('');
   var saved=null;try{saved=JSON.parse(localStorage.getItem('hjCity')||'null');}catch(e){}
   co.value=(saved&&DB.ctry[saved.cc])?saved.cc:'MA';
@@ -656,7 +656,7 @@ function buildPick(){
 function fillCities(sel){
   var cc=$('hjCo').value,list=DB.ctry[cc][1],q=normAr($('hjCs').value).trim();
   var idx=[];list.forEach(function(c,i){if(c[0].indexOf('http')>-1)return;if(!q||normAr(c[0]).indexOf(q)>-1||(c[1]&&normAr(c[1]).indexOf(q)>-1))idx.push(i);});
-  var ci=$('hjCi');ci.innerHTML=idx.slice(0,800).map(function(i){var c=list[i];return '<option value="'+i+'">'+esc(c[1]||c[0])+(c[1]?' — '+esc(c[0]):'')+'</option>';}).join('');
+  var ci=$('hjCi'),AR=(!window.I18N||I18N.lang==='ar');ci.innerHTML=idx.slice(0,800).map(function(i){var c=list[i];return '<option value="'+i+'">'+(AR?(esc(c[1]||c[0])+(c[1]?' — '+esc(c[0]):'')):esc(c[0]||c[1]))+'</option>';}).join('');
   if(sel!==null&&sel!==undefined&&list[sel]){ci.value=String(sel);if(ci.value!==String(sel)){ci.innerHTML+='<option value="'+sel+'">'+esc(list[sel][1]||list[sel][0])+'</option>';ci.value=String(sel);}}
   setCity();
 }
@@ -692,11 +692,12 @@ function resolveTz(real,mode){
   if(mode&&mode!=='auto'&&!isNaN(+mode))return 'FIX:'+Math.round(+mode*60);
   return real;}
 function offLabel(m){var a=Math.abs(m),h=Math.floor(a/60),mm=a%60;return 'GMT'+(m<0?'-':'+')+h+(mm?':'+pad(mm):'');}
-function offName(m){return 'غرينيتش \u2066'+offLabel(m)+'\u2069';}
+function gmtWord(){return ((window.I18N&&I18N.lang)||'ar')==='ar'?'غرينيتش':'Greenwich';}
+function offName(m){return gmtWord()+' \u2066'+offLabel(m)+'\u2069';}
 function fillTz(){
   var el=$('hjTz');if(!el||!CITY)return;
   var h='<option value="auto">تلقائي (من ساعة الهاتف)</option>';
-  for(var k=-12;k<=14;k++)h+='<option value="'+k+'">'+(k===0?'غرينيتش \u2066GMT+0\u2069':'\u2066GMT'+(k<0?'-':'+')+Math.abs(k)+'\u2069')+'</option>';
+  for(var k=-12;k<=14;k++)h+='<option value="'+k+'">'+(k===0?gmtWord()+' \u2066GMT+0\u2069':'\u2066GMT'+(k<0?'-':'+')+Math.abs(k)+'\u2069')+'</option>';
   el.innerHTML=h;el.value=CITY.tzMode;showTz();}
 function showTz(){
   var i=$('hjTzInfo');if(!i||!CITY)return;
@@ -892,7 +893,7 @@ var GLCITY=null;
 function glCityList(){
   if(GLCITY)return GLCITY;
   var out=[],seen={};
-  (window.CAPS||[]).forEach(function(c){var k='c|'+c[0];if(seen[k])return;var gk='g|'+(+c[2]).toFixed(1)+'|'+(+c[3]).toFixed(1);if(seen[gk])return;seen[k]=1;seen[gk]=1;out.push({cap:c[0],n:c[1],tz:c[4],lat:c[2],lon:c[3]});});
+  (window.CAPS||[]).forEach(function(c){var k='c|'+c[0];if(seen[k])return;var gk='g|'+(+c[2]).toFixed(1)+'|'+(+c[3]).toFixed(1);if(seen[gk])return;seen[k]=1;seen[gk]=1;var o={cap:c[0],n:c[1],tz:c[4],lat:c[2],lon:c[3]};if(window.I18N&&I18N.lang!=='ar'){var L=latByCoord(+c[2],+c[3]);if(L){o.cap=L.name;if(L.country)o.n=L.country;}}out.push(o);});
   try{
     var all=[];
     Object.keys(DB.ctry).forEach(function(cc){
@@ -928,7 +929,7 @@ function glList(){
     rows.push({cap:c.cap,n:c.n,tz:c.tz,y:lat,lo:lon,
       rise:{t:tR,d:tR-now},set:{t:tS,d:tS-now}});
   });
-  /* نافذة تتوسع تلقائيًا + حد أقصى لكل بلد باش تبقى القائمة عالمية متنوعة */
+  /* نافذة تتوسع تلقائيًا + حد أقصى لكل بلد حتى تبقى القائمة عالمية متنوعة */
   var W=15,rise=[],set=[];
   function pick(w,cap){
     var evs=[];
@@ -1016,7 +1017,7 @@ function suHtml(){
    +'<label>اختر أي يوم من السنة</label><div style="display:flex;gap:6px;align-items:center"><button type="button" class="glb" id="hjSuP">اليوم السابق</button><input type="date" id="hjSuD" style="flex:1;min-width:0"><button type="button" class="glb" id="hjSuN">اليوم التالي</button></div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="range" id="hjSuR" min="0" max="364" value="0" style="flex:1"><button type="button" class="glb" id="hjSuT">اليوم</button></div><div id="hjSuB" style="margin-top:8px"></div></div>';}
 function suFill(){
   var co=$('hjSuCo');if(!co||!DB||!DB.ctry)return;
-  if(!co.dataset.init){co.dataset.init=1;var codes=Object.keys(DB.ctry).sort(function(a,b){return coName(a).localeCompare(coName(b),'ar');});
+  if(!co.dataset.init){co.dataset.init=1;var codes=Object.keys(DB.ctry).sort(function(a,b){return coName(a).localeCompare(coName(b),(window.I18N&&I18N.lang)||'ar');});
     co.innerHTML=codes.map(function(c){return '<option value="'+c+'">'+esc(coName(c))+' ('+DB.ctry[c][1].length+')</option>';}).join('');
     co.onchange=function(){SU.touched=true;suCities(0);suB();};$('hjSuCi').onchange=function(){SU.touched=true;suB();};
     var step=function(k){var cur=SU.sel===null?SU.today:SU.sel;SU.sel=Math.max(0,Math.min(SU.dec.length-1,cur+k));suB();};
@@ -1457,6 +1458,16 @@ try{setTimeout(function(){if(!GL.cvG)GL.cvG=document.getElementById('hjGlCvG');i
 window.WINGAPI={getDB:function(){return DB;},getCity:function(){return CITY;},getModel:function(){return MODEL;},prayCalc:prayCalc,PM:PM,pmDefault:pmDefault,startOfHijri:startOfHijri,g2h:g2h,fD:fD,fT:fT,tzOff:tzOff,offLabel:offLabel,fromDn:fromDn,dn:dn,localDn:localDn,MN:MN,modelById:modelById,searchCities:searchCities,coName:coName,normAr:normAr,setCity:setCity,rnd:rnd,msOfJD:msOfJD,jdOfMs:jdOfMs,GL_VS:GL_VS,GL_FS:GL_FS};
 
 
+window.__falakCityLatin=function(n){
+  try{if(!DB||!DB.ctry||!n)return null;var AR=(!window.I18N||I18N.lang==='ar');if(AR)return null;
+    if(!window.__cm){var m={};for(var cc in DB.ctry){var L=DB.ctry[cc][1]||[];for(var i=0;i<L.length;i++){var c=L[i];if(c[1]&&c[0]&&String(c[0]).indexOf('http')<0&&!m[c[1]])m[c[1]]=c[0];}
+      try{var lat=coName(cc);if(lat&&DB.ctry[cc][0]&&!m[DB.ctry[cc][0]])m[DB.ctry[cc][0]]=lat;}catch(e){}}
+      window.__cm=m;}
+    var m2=window.__cm;if(m2[n])return m2[n];
+    if(n.slice(0,2)==='\u00b7 '&&m2[n.slice(2)])return '\u00b7 '+m2[n.slice(2)];
+    var pp=n.split(' \u2014 ');if(pp.length===2&&m2[pp[0]])return m2[pp[0]];
+    return null;}catch(e){return null;}};
+window.__falakRebuild=function(){try{buildPick();}catch(e){}try{fillTz();}catch(e){}try{refreshAll();}catch(e){}};
 })();
 
 /* v5.3 mind maps: من تصميم سفيان زعيم */
@@ -1495,10 +1506,3 @@ el.innerHTML='<p style="color:#aab6dd;font-size:12px;line-height:1.9;margin:0 0 
 
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('#hjSub button');if(!b)return;window.hjSubCur=b.dataset.s;show('hjCal');});
 
-/* سطر تشخيص مؤقت (يظهر فقط بالرابط #diag أو localStorage.falak_diag=1): عدد إطارات الكرة المفكوكة + ذاكرة الجافاسكربت */
-(function(){try{
-  if(!(location.hash.indexOf('diag')>=0||localStorage.getItem('falak_diag')==='1'))return;
-  var d=document.createElement('div');d.style.cssText='position:fixed;bottom:4px;left:4px;z-index:99999;background:rgba(0,0,0,.75);color:#9fd8ff;font:11px monospace;padding:3px 6px;border-radius:6px;direction:ltr';
-  document.body.appendChild(d);
-  setInterval(function(){var s=window.__frStat();d.textContent='frames '+s.frames+'/'+s.max+' peak '+s.peak+' heap '+(s.heapMB==null?'n/a':s.heapMB+'MB');},1000);
-}catch(e){}})();
