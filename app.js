@@ -1514,7 +1514,6 @@ function map(title,center,branches){
   b[2].forEach(function(x){if(x.charAt(0)==='@'){h+='<div dir="ltr" style="text-align:left;color:#f3d27a;font-family:monospace;font-size:11.5px;line-height:1.7;background:#00000040;border-radius:8px;padding:6px 8px;margin:4px 10px 0 0;overflow-wrap:anywhere">'+x.slice(1)+'</div>';return;}h+='<div style="color:#dfe6ff;font-size:12.5px;line-height:1.8;margin:3px 14px 0 0;border-right:1px dashed '+b[0]+'88;padding-right:8px">'+x+'</div>';});
   h+='</div>';});
  return h+'<div style="color:#8c99bd;font-size:10.5px;margin-top:6px;text-align:left" dir="ltr">من تصميم سفيان زعيم</div></div>';}
-var L=function(s){return '<bdi dir="ltr">'+s+'</bdi>';};
 el.innerHTML='<p style="color:#aab6dd;font-size:12px;line-height:1.9;margin:0 0 4px">ثلاث خطاطات تلخّص التطبيق: المفاهيم، ثم المؤشرات، ثم طرق الحساب. اقرأ من الوسط إلى الفروع. <b style="color:#f3d27a">من تصميم سفيان زعيم</b></p>'
 +map('1) المفاهيم','رؤية الهلال',[
  ['#7ec8ff','ما هو الهلال الجديد؟',['الاقتران: لحظة تساوي طول الشمس والقمر على السماء، والقمر لا يُرى فيه.','بعد الاقتران يبتعد القمر عن الشمس شيئًا فشيئًا فيظهر هلالًا رقيقًا.']],
