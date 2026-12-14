@@ -532,9 +532,31 @@ var I18N = (function(){
 "العواصم كلها + أكبر المدن في العالم (أكثر من 250 ألف نسمة)، كل سطر: المدينة والدولتها، الوقت المحلي مع فرق GMT، والمدة بعد/منذ الحدث. النافذة تبدأ بـ±15 دقيقة وتتوسع تلقائيًا حتى يوجد شروق وغروب، ولا تُعرض أكثر من مدينتين لكل بلد حتى تبقى القائمة عالمية متنوعة. تُحسب اللحظة عدديًا عند ارتفاع −0.8333° من موقع المدينة نفسها.":{fr:"Toutes les capitales + les plus grandes villes du monde (plus de 250 000 habitants) ; chaque ligne : la ville et son pays, l'heure locale avec l'écart GMT, et le temps restant depuis/après l'événement. La fenêtre part de ±15 minutes et s'élargit automatiquement jusqu'à contenir un lever et un coucher, et pas plus de deux villes par pays pour que la liste reste mondiale et variée. L'instant est calculé numériquement à l'altitude −0,8333° depuis la position de la ville elle-même.",en:"All capitals plus the world's largest cities (over 250,000 people); each line shows the city and its country, local time with the GMT offset, and the time until/since the event. The window starts at ±15 minutes and widens automatically until a sunrise and a sunset are found, with no more than two cities per country so the list stays global and varied. The instant is solved numerically at −0.8333° altitude from the city's own position.",es:"Todas las capitales + las mayores ciudades del mundo (más de 250.000 habitantes); cada línea: la ciudad y su país, la hora local con la diferencia GMT, y el tiempo hasta/desde el evento. La ventana empieza en ±15 minutos y se amplía automáticamente hasta que hay una salida y una puesta, sin más de dos ciudades por país para que la lista siga siendo mundial y variada. El instante se calcula numéricamente a −0,8333° de altura desde la posición de la propia ciudad.",pt:"Todas as capitais + as maiores cidades do mundo (mais de 250 000 habitantes); cada linha: a cidade e o seu país, a hora local com a diferença GMT, e o tempo até/desde o evento. A janela começa em ±15 minutos e alarga-se automaticamente até haver um nascer e um pôr, sem mais de duas cidades por país para a lista continuar mundial e variada. O instante é calculado numericamente a −0,8333° de altura a partir da posição da própria cidade."},
 "فوق خط العرض":{fr:"au-dessus de la latitude",en:"above latitude",es:"sobre la latitud",pt:"sobre a latitude"},
 "وخط الطول":{fr:"et de la longitude",en:"and longitude",es:"y la longitud",pt:"e a longitude"},
+"طول النهار:":{fr:"Durée du jour :",en:"Day length:",es:"Duración del día:",pt:"Duração do dia:"},
+"طول الليل:":{fr:"Durée de la nuit :",en:"Night length:",es:"Duración de la noche:",pt:"Duração da noite:"},
+"التوقيت:":{fr:"Heure :",en:"Time:",es:"Hora:",pt:"Hora:"},
+"العصر:":{fr:"Asr :",en:"Asr:",es:"Asr:",pt:"Asr:"},
+"الطريقة:":{fr:"Méthode :",en:"Method:",es:"Método:",pt:"Método:"},
+"الزوايا: الفجر":{fr:"Angles : Fajr",en:"Angles: Fajr",es:"Ángulos: Fajr",pt:"Ângulos: Fajr"},
+"، العشاء":{fr:", Isha",en:", Isha",es:", Isha",pt:", Isha"},
+"°. العصر:":{fr:"°. Asr :",en:"°. Asr:",es:"°. Asr:",pt:"°. Asr:"},
+"النقطة على هذا المكان نفسه":{fr:"Le point est sur ce lieu même",en:"The point is on this place itself",es:"El punto está en este mismo lugar",pt:"O ponto é neste mesmo local"},
+"لا مكان مسمّى قريب في البيانات":{fr:"Aucun lieu nommé proche dans les données",en:"No named place nearby in the data",es:"Ningún lugar con nombre cerca en los datos",pt:"Nenhum local com nome perto nos dados"},
+"كم":{fr:"km",en:"km",es:"km",pt:"km"},
+"حساب فلكي بمحرك التطبيق نفسه؛ والجدول الرسمي في بلدك هو المعتمد.":{fr:"Calcul astronomique avec le moteur de l'application elle-même ; le tableau officiel de votre pays fait foi.",en:"Astronomical calculation with the app's own engine; your country's official table is authoritative.",es:"Cálculo astronómico con el motor de la propia app; la tabla oficial de su país es la que vale.",pt:"Cálculo astronómico com o motor da própria app; a tabela oficial do seu país é a que vale."},
 "جارٍ حساب أيام الشهر…":{fr:"Calcul des jours du mois…",en:"Computing the month's days…",es:"Calculando los días del mes…",pt:"Calculando os dias do mês…"}
   };
   var R=[
+   [/^\. الزوايا: الفجر (.+)°، العشاء (.+)°\. العصر: الظل مثل \(الجمهور\)\.$/,{fr:". Angles : Fajr $1°, Isha $2°. Asr : ombre égale (majorité).",en:". Angles: Fajr $1°, Isha $2°. Asr: shadow equal (majority).",es:". Ángulos: Fajr $1°, Isha $2°. Asr: sombra igual (mayoría).",pt:". Ângulos: Fajr $1°, Isha $2°. Asr: sombra igual (maioria)."}],
+   [/^\. الزوايا: الفجر (.+)°، العشاء (.+)°\. العصر: الظل مثلان \(الحنفي\)\.$/,{fr:". Angles : Fajr $1°, Isha $2°. Asr : ombre double (hanafite).",en:". Angles: Fajr $1°, Isha $2°. Asr: shadow twice (Hanafi).",es:". Ángulos: Fajr $1°, Isha $2°. Asr: sombra doble (hanafí).",pt:". Ângulos: Fajr $1°, Isha $2°. Asr: sombra dupla (hanafita)."}],
+   [/^([\d.]+) كم$/,{fr:"$1 km",en:"$1 km",es:"$1 km",pt:"$1 km"}],
+   [/^مكان قرب (.+)$/,{fr:"Près de $1",en:"Near $1",es:"Cerca de $1",pt:"Perto de $1"}],
+   [/^(.+)° شمالًا$/,{fr:"$1° nord",en:"$1° north",es:"$1° norte",pt:"$1° norte"}],
+   [/^(.+)° شرقًا$/,{fr:"$1° est",en:"$1° east",es:"$1° este",pt:"$1° este"}],
+   [/^(.+)° جنوبًا$/,{fr:"$1° sud",en:"$1° south",es:"$1° sur",pt:"$1° sul"}],
+   [/^(.+)° غربًا$/,{fr:"$1° ouest",en:"$1° west",es:"$1° oeste",pt:"$1° oeste"}],
+   [/^أقرب مكان معروف: (.+) — (.+) كم$/,{fr:"Lieu connu le plus proche : $1 — $2 km",en:"Nearest known place: $1 — $2 km",es:"Lugar conocido más cercano: $1 — $2 km",pt:"Local conhecido mais próximo: $1 — $2 km"}],
+   [/^بداية الشهر هنا محسوبة فلكيًا بنموذج «.+» المستعمل في التطبيق، وقد تختلف يومًا عن الإعلان الرسمي في بلدك\. الأوقات بتوقيت (.+) عند الإحداثيات المختارة\.$/,{fr:"Le début du mois ici est calculé astronomiquement avec le modèle « votre critère (professeur Sofiane Zaim) : élongation avec β + délai + arc de lumière + hauteur de la Lune + arc de vision » utilisé dans l'app, et peut différer d'un jour de l'annonce officielle de votre pays. Les heures sont celles de $1 aux coordonnées choisies.",en:"The month start here is computed astronomically with the model «your criterion (Professor Sofiane Zaim): elongation with β + lag + arc of light + Moon altitude + arc of vision» used in the app, and may differ by a day from your country's official announcement. Times are for $1 at the chosen coordinates.",es:"El inicio del mes aquí se calcula astronómicamente con el modelo «su criterio (profesor Sofiane Zaim): elongación con β + retardo + arco de luz + altura de la Luna + arco de visión» usado en la app, y puede diferir un día del anuncio oficial de su país. Las horas son de $1 en las coordenadas elegidas.",pt:"O início do mês aqui é calculado astronomicamente com o modelo «o seu critério (professor Sofiane Zaim): elongação com β + atraso + arco de luz + altura da Lua + arco de visão» usado na app, e pode diferir um dia do anúncio oficial do seu país. As horas são de $1 nas coordenadas escolhidas."}],
    [/^الشمس فوق خط العرض (.+) وخط الطول (.+)$/,{fr:"Soleil au-dessus de la latitude $1 et de la longitude $2",en:"Sun above latitude $1 and longitude $2",es:"Sol sobre la latitud $1 y la longitud $2",pt:"Sol sobre a latitude $1 e a longitude $2"}],
    [/^منذ (.+) دقيقة$/,{fr:"il y a $1 minutes",en:"$1 minutes ago",es:"hace $1 minutos",pt:"há $1 minutos"}],
    [/^الشمس فوق خط العرض (.+) وخط الطول (.+)$/,{fr:"Soleil au-dessus de la latitude $1 et de la longitude $2",en:"Sun above latitude $1 and longitude $2",es:"Sol sobre la latitud $1 y la longitud $2",pt:"Sol sobre a latitude $1 e a longitude $2"}],
@@ -802,6 +824,9 @@ var I18N = (function(){
       return t;}}}
     var c1=cname(s);if(c1!==null)return c1;
     var t3=TOK(s);if(t3!==s)return UNITS(t3);
+    if(d<2){var any=false;
+      var r2=s.replace(/[\u0600-\u06FF][\u0600-\u06FF\s\d°.,،\-–—()\/·:؛]*[\u0600-\u06FF.:؛]/g,function(mm){var rr=null;try{rr=tr(mm,d+1);}catch(e){}if(rr!==null&&rr!==undefined&&rr!==''){any=true;return rr;}return mm;});
+      if(any)return UNITS(TOK(r2));}
     return null;
   }
   function walk(root){
