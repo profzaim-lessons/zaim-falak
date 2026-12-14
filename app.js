@@ -464,7 +464,7 @@ function indExplain(kind,r){
   h+='</ol><div class="indn">أرقام هذه الليلة: '+(kind==='lag'?('الغروب '+ss+' · غروب القمر '+ms+' → المكث '+(lg===null?'—':nf(lg,0)+' دقيقة')):
       ('القيمة '+nf(val,2)+'° · الحد '+limit))+'</div>';
   h+='<div class="indv '+res[1]+'">النتيجة: '+esc(res[0])+'</div>';
-  var src={elong:'ifrani-poem',lag:'azb-thr',arcl:'ilmi-10',alt:'azb-thr',arcv:'azb-def'}[kind];
+  var src={elong:'ifrani-poem',lag:'azb-kush',arcl:'ilmi-10',alt:'azb-shatir',arcv:'azb-def'}[kind];
   if(src)h+='<div style="margin:2px 0 8px"><button type="button" data-libopen="'+src+'" style="background:rgba(126,200,255,.12);color:#9fd8ff;border:1px solid rgba(126,200,255,.4);border-radius:10px;padding:5px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer">النص الذي يدعم هذا المؤشر ←</button></div>';
   return h;
 }
@@ -1325,6 +1325,8 @@ function glGlobeOverlay(){
   var P=Math.max(16,10*dp),maxW=Math.max(120,W-2*P),fs0=Math.round(11*dp),fsMin=Math.max(8,Math.round(7*dp));
   var rk=glRank(),n=(GL.drag||Math.abs(GL.vel)>0.0004)?0:Math.min(rk.length,38),used=[];
   GL.lbox=[];
+  (function(){var mk=[[S.dec,S.lon]],mm=glMoonC();mk.push([mm.lat,mm.lon]);if(CITY)mk.push([CITY.lat,CITY.lon]);if(GL.sel)mk.push([GL.sel.lat,GL.sel.lon]);
+    mk.forEach(function(m){var q=proj(m[0],m[1]);if(q.z>0){var r=11*dp;used.push([q.x-r,q.x+r,q.y-r,q.y+r]);}});})();
   var Rv=R*0.97;
   for(var i=0;i<n;i++){
     var f=rk[i],q=proj(f.y,f.x);if(q.z<0.12)continue;
@@ -1338,6 +1340,10 @@ function glGlobeOverlay(){
     if(d>Rv*0.58){if(dx>=0){align='right';ax=q.x-3*dp;}else{align='left';ax=q.x+3*dp;}}
     var x1=align==='center'?ax-w/2:(align==='left'?ax:ax-w),x2=x1+w;
     if(x1<P){ax+=P-x1;x1=P;x2=x1+w;}else if(x2>W-P){ax-=x2-(W-P);x2=W-P;x1=x2-w;}
+    var Rlim=R*0.985,tries=0;
+    function limbOut(){var m=0,ys=[ay-fs,ay+2],xs=[x1,x2];for(var a=0;a<2;a++)for(var b=0;b<2;b++){var d=Math.sqrt((xs[a]-cx)*(xs[a]-cx)+(ys[b]-cy)*(ys[b]-cy));if(d>m)m=d;}return m>Rlim;}
+    while(limbOut()&&tries<40){tries++;var sx=(cx-(x1+x2)/2),sy=(cy-(ay-fs/2));var sl=Math.sqrt(sx*sx+sy*sy)||1;var st=2*dp;ax+=sx/sl*st;ay+=sy/sl*st;x1+=sx/sl*st;x2+=sx/sl*st;}
+    if(limbOut())continue;
     var ok=true;
     for(var j=0;j<used.length;j++){var u=used[j];if(!(x2<u[0]-2||x1>u[1]+2||ay+2<u[2]||ay-fs>u[3])){ok=false;break;}}
     if(!ok)continue;
