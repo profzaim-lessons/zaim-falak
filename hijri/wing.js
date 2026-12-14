@@ -9,6 +9,9 @@
 var W={started:0,place:null,dnum:0,hy:0,hm:0,mkey:null,asr:1,err:'',mtok:0,tick:0,src:''};
 window.WING=W;
 var API=window.WINGAPI||{};
+function cvF(px){return '700 '+px+'px "Noto Naskh Arabic","Noto Sans Arabic","Droid Arabic Naskh","Geeza Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';}
+function LF(){var a=window.__LF,b=window.L;if(a&&a.map)return a;if(b&&b.map)return b;return a||b||null;}
+function L(s){try{var v=window.I18N&&I18N.tr(s);return (v===null||v===undefined)?s:v;}catch(e){return s;}}
 var DB=null,PL=null,PLST=0;
 function syncDB(){try{DB=API.getDB()||null;}catch(e){DB=null;}}
 var prayCalc=API.prayCalc,PM=API.PM,pmDefault=API.pmDefault,startOfHijri=API.startOfHijri,g2h=API.g2h,
@@ -283,6 +286,7 @@ function refreshPlace(){
     near=p.near?('<br>أقرب مكان معروف: <b style="color:#fff">'+esc2(p.near.name)+'</b> — <b style="direction:ltr;display:inline-block">'+nf2(p.near.km,p.near.km<10?1:0)+' كم</b>'):'<br>لا مكان مسمّى قريب في البيانات';
   }
   e.innerHTML='<div style="font-size:19px;font-weight:700;color:#fff">'+esc2(p.name)+'</div>'
+  try{if(window.I18N&&I18N.applyTo)I18N.applyTo(e);}catch(x){}
   +'<div style="font-size:13.5px;color:#c3d0ee;line-height:1.9">خط العرض <b style="direction:ltr;display:inline-block">'+nf2(Math.abs(p.lat),4)+'° '+(p.lat>=0?'شمالًا':'جنوبًا')+'</b> · خط الطول <b style="direction:ltr;display:inline-block">'+nf2(Math.abs(p.lon),4)+'° '+(p.lon>=0?'شرقًا':'غربًا')+'</b>'
   +'<br>المواقيت محسوبة لهاتين الإحداثيتين بالضبط، بلا تحويل إلى مدينة أخرى.'+near
   +'<br>الساعة الآن هناك: <b style="direction:ltr;display:inline-block">'+lt+'</b> <span style="color:#f3d27a;font-weight:700;direction:ltr;display:inline-block">'+off+'</span> · المنطقة الزمنية: <span style="direction:ltr;display:inline-block">'+esc2(p.tz||'')+'</span></div>';
@@ -307,6 +311,21 @@ function renderRes(q){
   });
 }
 
+function hmFmt(ms){
+  var m=Math.round(ms/60000),h=Math.floor(m/60),mm=m%60;
+  return h+' س '+(mm<10?'0':'')+mm+' د';
+}
+function dayLenHtml(t,P){
+  try{
+    if(!t||t.sunrise===null||t.maghrib===null)return '';
+    var dayMs=t.maghrib-t.sunrise;            /* نفس قيم الجدول: من الشروق إلى المغرب */
+    if(!(dayMs>0))return '';
+    var nightMs=86400000-dayMs;
+    return '<div class="wrow" style="border-top:1px solid rgba(255,255,255,.14);margin-top:4px;padding-top:6px">'
+      +'<span><b class="wn">طول النهار:</b></span><b class="wv">'+hmFmt(dayMs)+'</b></div>'
+      +'<div class="wrow"><span><b class="wn">طول الليل:</b></span><b class="wv">'+hmFmt(nightMs)+'</b></div>';
+  }catch(e){return '';}
+}
 /* ---------- اليوم ---------- */
 function refreshDay(){
   var e=$('wingDay');if(!e||!W.place)return;
@@ -317,10 +336,12 @@ function refreshDay(){
   var hh='<div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 6px">'
    +'<b style="color:#fff;font-size:15px">'+esc2(p.name)+'</b>'
    +'<span style="color:#f3d27a;font-size:14px;font-weight:700">'+h.d+' '+MN[h.m-1]+' '+h.y+' هـ</span></div>'
-   +'<div class="sm" style="margin-bottom:6px">'+fD(W.dnum,true)+' · التوقيت: <b style="direction:ltr;display:inline-block">'+gmOff(t.dhuhr||Date.now(),p.tz)+'</b></div>'
+   +'<div class="sm" style="margin-bottom:6px">'+fD(W.dnum,true)+' · '+L('التوقيت:')+' <b style="direction:ltr;display:inline-block">'+gmOff(t.dhuhr||Date.now(),p.tz)+'</b></div>'
    +row('الفجر',t.fajr)+row('الشروق',t.sunrise)+row('الظهر',t.dhuhr)+row('العصر',t.asr)+row('المغرب',t.maghrib)+row('العشاء',t.isha)
-   +'<div class="sm" style="margin-top:8px;line-height:1.9;font-size:12.5px">الطريقة: <b>'+esc2(P.n)+'</b>. الزوايا: الفجر '+P.fa+'°'+(P.im?'، العشاء '+P.im+' دقيقة بعد المغرب':'، العشاء '+P.ia+'°')+'. العصر: '+(W.asr===2?'الظل مثلان (الحنفي)':'الظل مثل (الجمهور)')+'.<br>حساب فلكي بمحرك التطبيق نفسه؛ والجدول الرسمي في بلدك هو المعتمد.</div>';
+   +dayLenHtml(t,P)
+   +'<div class="sm" style="margin-top:8px;line-height:1.9;font-size:12.5px">'+L('الطريقة:')+' <b>'+esc2(P.n)+'</b>. '+L('الزوايا: الفجر')+' '+P.fa+'°'+(P.im?L('، العشاء')+' '+P.im+' '+L('دقيقة بعد المغرب'):L('، العشاء')+' '+P.ia+'°')+'. '+L('العصر:')+' '+(W.asr===2?L('الظل مثلان (الحنفي)'):L('الظل مثل (الجمهور)'))+'.<br>'+L('حساب فلكي بمحرك التطبيق نفسه؛ والجدول الرسمي في بلدك هو المعتمد.')+'</div>';
   e.innerHTML=hh;
+  try{if(window.I18N&&I18N.applyTo)I18N.applyTo(e);}catch(x){}
 }
 
 /* ---------- الشهر الهجري (يُبنى تدريجيًا حتى لا تتجمد الواجهة) ---------- */
@@ -425,7 +446,7 @@ function draw(){
   var maxL=busy?0:(z<=6?30:(z<=8?45:(z<=10?80:150)));var nMa=0;
   var fp=z<=5?11:(z<=7?13:15);
   var big=(z<=7);
-  ctx.font='700 '+fp+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  ctx.font=cvF(fp);
   ctx.textBaseline='middle';ctx.lineJoin='round';ctx.textAlign='left';
   var dgrid={};
   /* --- المكان المختار: يُرسم دائمًا، قبل كل شيء، بإطار بارز --- */
@@ -433,7 +454,7 @@ function draw(){
     var sp=MAP.latLngToContainerPoint([W.place.lat,W.place.lon]);
     if(sp.x>-30&&sp.y>-30&&sp.x<sz.x+30&&sp.y<sz.y+30){
       var snm=W.place.name||'المكان المختار',sfp=fp+2;
-      ctx.font='700 '+sfp+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+      ctx.font=cvF(sfp);
       var sw2=ctx.measureText(snm).width;if(/[\u0600-\u06FF]/.test(snm))sw2=sw2*1.08+4;
       /* النص يُرسم من المرساة إلى اليمين: نجرب يمين النقطة ثم يسارها، ونفضّل ما يدخل في الإطار ويقع على البر */
       var candBox=[];
@@ -447,10 +468,11 @@ function draw(){
       ctx.beginPath();ctx.arc(sp.x,sp.y,sfp*1.15,0,6.2832);ctx.lineWidth=1.6;ctx.strokeStyle='rgba(255,77,109,.85)';ctx.stroke();
       ctx.beginPath();ctx.arc(sp.x,sp.y,sfp*0.55,0,6.2832);ctx.fillStyle='#ff4d6d';ctx.fill();
       ctx.lineWidth=2;ctx.strokeStyle='#ffffff';ctx.stroke();
+      try{ctx.direction=/[\u0600-\u06FF]/.test(snm)?'rtl':'ltr';}catch(e){}
       ctx.lineWidth=3.6;ctx.strokeStyle='rgba(0,0,0,.9)';ctx.strokeText(snm,ax,sy0+sfp*0.6+2);
       ctx.fillStyle='#ffd9e0';ctx.fillText(snm,ax,sy0+sfp*0.6+2);
       occ.push(sx0,sy0,sx1,sy1);
-      ctx.font='700 '+fp+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+      ctx.font=cvF(fp);
       ctx.textBaseline='middle';ctx.textAlign='left';
     }
   }
@@ -496,7 +518,8 @@ function draw(){
         ctx.beginPath();ctx.arc(pt.x,pt.y,R,0,6.2832);
         ctx.fillStyle=rk>=8?'#ff8a3d':(rk>=6?'#ffd166':'#ffe9b0');ctx.fill();
         ctx.lineWidth=rk>=8?1.4:1;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.stroke();nD++;
-        if(lead){ctx.save();ctx.lineWidth=1;ctx.setLineDash([2,3]);ctx.strokeStyle='rgba(255,209,102,.55)';ctx.beginPath();ctx.moveTo(pt.x,pt.y);ctx.lineTo(Math.max(x0,Math.min(pt.x,x1)),Math.max(y0,Math.min(pt.y,y1)));ctx.stroke();ctx.restore();ctx.font='700 '+fp+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';ctx.textBaseline='middle';ctx.textAlign='left';}
+        if(lead){ctx.save();ctx.lineWidth=1;ctx.setLineDash([2,3]);ctx.strokeStyle='rgba(255,209,102,.55)';ctx.beginPath();ctx.moveTo(pt.x,pt.y);ctx.lineTo(Math.max(x0,Math.min(pt.x,x1)),Math.max(y0,Math.min(pt.y,y1)));ctx.stroke();ctx.restore();ctx.font=cvF(fp);ctx.textBaseline='middle';ctx.textAlign='left';}
+        try{ctx.direction=/[\u0600-\u06FF]/.test(t)?'rtl':'ltr';}catch(e){}
         ctx.lineWidth=3.4;ctx.strokeStyle='rgba(0,0,0,.88)';
         ctx.strokeText(t,x0,y0+fp*0.55+1);
         ctx.fillStyle=rk>=8?'#ffffff':(rk>=7?'#fffbe8':'#eef3ff');
@@ -554,7 +577,7 @@ function drawBorders(ctx,sz,z){
 }
 function drawCountries(ctx,sz,z,occ,dnm){
   var fp=z<=3?11:12;
-  ctx.font='700 '+fp+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  ctx.font=cvF(fp);
   ctx.textAlign='center';ctx.textBaseline='middle';
   var drawn=0;
   for(var i=0;i<CT.length;i++){
@@ -627,7 +650,7 @@ function buildLayer(){
   if(tl&&tlKind===kind)return;
   if(tl){try{MAP.removeLayer(tl);}catch(e){}tl=null;}
   tlKind=kind;
-  tl=L.tileLayer(kind==='imagery'?P.imagery:(kind==='gray'?P.gray:(kind==='dark'?P.dark:P.street)),{maxZoom:19,subdomains:(kind==='dark'?'abcd':''),maxNativeZoom:(kind==='gray'?16:(P.max||19)),
+  tl=LF().tileLayer(kind==='imagery'?P.imagery:(kind==='gray'?P.gray:(kind==='dark'?P.dark:P.street)),{maxZoom:19,subdomains:(kind==='dark'?'abcd':''),maxNativeZoom:(kind==='gray'?16:(P.max||19)),
     attribution:(kind==='imagery'?'© Esri، Maxar':(kind==='dark'?'© OpenStreetMap contributors © CARTO':P.attr)),updateWhenIdle:true,keepBuffer:2,detectRetina:false});
   tl.on('tileerror',function(){terr++;chk();});
   tl.on('tileload',function(){tload++;});
@@ -656,9 +679,9 @@ function updateNear(){
 function initMap(){
   var el=$('wingMap');if(!el)return false;
   if(MAP){MAP.invalidateSize();schedule();return true;}
-  if(!window.L){W.err='مكتبة الخريطة غير محمّلة.';return false;}
+  var LL=LF();if(!LL||typeof LL.map!=='function'){W.err='مكتبة الخريطة غير محمّلة.';return false;}
   try{
-    MAP=L.map(el,{zoomControl:false,attributionControl:true,minZoom:2,maxZoom:19,worldCopyJump:true,fadeAnimation:false,markerZoomAnimation:false,tap:true});
+    MAP=LL.map(el,{zoomControl:false,attributionControl:true,minZoom:2,maxZoom:19,worldCopyJump:true,fadeAnimation:false,markerZoomAnimation:false,tap:true});
     MAP.createPane('wOffline');MAP.getPane('wOffline').style.zIndex=150;
     cv=document.createElement('canvas');
     cv.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:450';
