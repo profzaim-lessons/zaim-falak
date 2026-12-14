@@ -1082,7 +1082,7 @@ function suB(){
 }
 window.hjSunOpen=function(){suFill();suRender();};
 /* v5.8: الكرة الأرضية: صور أقمار صناعية (NASA Blue Marble) + حدود الدول + خطوط الشفق، WebGL مع بديل خريطة مسطحة 2D */
-var GL={live:true,t:0,gz:1,lat0:20,lon0:0,rot:true,vel:0,drag:null,mode:'globe',dirty:1,gl:null,tex:null,ov:null,sel:null,fm:{cx:10,cy:25,z:1},err:'',ready:false,glOK:false};
+var GL={live:true,t:0,gz:1,lat0:20,lon0:0,rot:false,vel:0,drag:null,mode:'globe',dirty:1,gl:null,tex:null,ov:null,sel:null,fm:{cx:10,cy:25,z:1},err:'',ready:false,glOK:false};
 function glNow(){return GL.live?Date.now():GL.t;}
 var _sunC={k:0,v:null},_moonC={k:0,v:null};
 function glSunC(){var k=Math.floor(glNow()/1000);if(_sunC.k!==k||!_sunC.v){_sunC.k=k;_sunC.v=glSun(k*1000);}return _sunC.v;}
@@ -1111,12 +1111,12 @@ function glLoad(cb){
   ['day','night'].forEach(function(k){var im=new Image();im.onload=function(){T[k]=im;done();};im.onerror=function(){bad=true;done();};im.src=EARTH[k];});
 }
 function glBuildOverlay(){
-  var c=document.createElement('canvas');c.width=2048;c.height=1024;var x=c.getContext('2d');
+  var c=document.createElement('canvas');c.width=1024;c.height=512;var x=c.getContext('2d');
   if(window.BORD){var k=BORD.s;
-    function path(){x.beginPath();BORD.l.forEach(function(r){var px=r[0],py=r[1];x.moveTo((px/k+180)/360*2048,(90-py/k)/180*1024);for(var i=2;i<r.length;i+=2){px+=r[i];py+=r[i+1];x.lineTo((px/k+180)/360*2048,(90-py/k)/180*1024);}});}
+    function path(){x.beginPath();BORD.l.forEach(function(r){var px=r[0],py=r[1];x.moveTo((px/k+180)/360*1024,(90-py/k)/180*512);for(var i=2;i<r.length;i+=2){px+=r[i];py+=r[i+1];x.lineTo((px/k+180)/360*1024,(90-py/k)/180*512);}});}
     x.lineJoin='round';x.lineCap='round';
-    path();x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=3.6;x.stroke();
-    path();x.strokeStyle='rgba(255,246,170,.95)';x.lineWidth=1.5;x.stroke();}
+    path();x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=1.8;x.stroke();
+    path();x.strokeStyle='rgba(255,246,170,.95)';x.lineWidth=0.8;x.stroke();}
   GL.ov=c;
 }
 /* ---- ترتيب الدول بالمساحة لإظهار الأسماء ---- */
@@ -1215,7 +1215,7 @@ var GL_FS=['#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else',
 ' gl_FragColor=vec4(c,1.0);}'].join('\n');
 function glSetupGL(cv){
   GL.glOK=false;GL.gl=null;
-  var gl=null;try{gl=cv.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true})||cv.getContext('experimental-webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true});}catch(e){}
+  var gl=null;try{gl=cv.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false})||cv.getContext('experimental-webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false});}catch(e){}
   if(!gl){GL.err='WebGL غير متاح على هذا الجهاز.';return false;}
   if(gl.getParameter(gl.MAX_TEXTURE_SIZE)<2048){GL.err='ذاكرة الرسم صغيرة على هذا الجهاز.';return false;}
   function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){GL.err='فشل مترجم الرسم: '+(gl.getShaderInfoLog(s)||'').slice(0,80);return null;}return s;}
@@ -1245,13 +1245,13 @@ function glDrawGlobe(){
   glGlobeOverlay();return true;
 }
 function glGlobeOverlay(){
-  var oc=GL.cvO;if(!oc)return;var W=oc.width,H=oc.height,x=oc.getContext('2d'),Rd=Math.PI/180,R=W/2*0.93*GL.gz,cx=W/2,cy=H/2,p0=GL.lat0*Rd,dp=W/400;
+  var oc=GL.cvO;if(!oc)return;if(GL.drag){return;}var W=oc.width,H=oc.height,x=oc.getContext('2d'),Rd=Math.PI/180,R=W/2*0.93*GL.gz,cx=W/2,cy=H/2,p0=GL.lat0*Rd,dp=W/400;
   x.clearRect(0,0,W,H);
   function proj(lat,lon){var p=lat*Rd,l=(lon-GL.lon0)*Rd,z=Math.sin(p0)*Math.sin(p)+Math.cos(p0)*Math.cos(p)*Math.cos(l);return {z:z,x:cx+R*Math.cos(p)*Math.sin(l),y:cy-R*(Math.cos(p0)*Math.sin(p)-Math.sin(p0)*Math.cos(p)*Math.cos(l))};}
   var S=glSunC();
   x.font='700 '+Math.round(11*dp)+'px "Noto Naskh Arabic",sans-serif';x.textAlign='center';x.lineJoin='round';
   var rk=glRank(),n=(GL.drag||Math.abs(GL.vel)>0.0004)?0:Math.min(rk.length,38),used=[];
-  for(var i=0;i<n;i++){var f=rk[i],q=proj(f.y,f.x);if(q.z<0.3)continue;var w=x.measureText(f.a).width+4,hh=14*dp,ok=true;for(var j=0;j<used.length;j++){var u=used[j];if(Math.abs(q.x-u[0])<(w+u[2])/2&&Math.abs(q.y-u[1])<hh){ok=false;break;}}if(!ok)continue;used.push([q.x,q.y,w]);x.globalAlpha=Math.min(1,(q.z-0.3)*3);x.strokeStyle='rgba(0,0,20,.9)';x.lineWidth=3*dp;x.strokeText(f.a,q.x,q.y);x.fillStyle='#fff';x.fillText(f.a,q.x,q.y);}
+  for(var i=0;i<n;i++){var f=rk[i],q=proj(f.y,f.x);if(q.z<0.3)continue;var w=x.measureText(f.a).width+4,hh=14*dp,ok=true;q.x=Math.max(w/2+2,Math.min(W-w/2-2,q.x));for(var j=0;j<used.length;j++){var u=used[j];if(Math.abs(q.x-u[0])<(w+u[2])/2&&Math.abs(q.y-u[1])<hh){ok=false;break;}}if(!ok)continue;used.push([q.x,q.y,w]);x.globalAlpha=Math.min(1,(q.z-0.3)*3);x.strokeStyle='rgba(0,0,20,.9)';x.lineWidth=3*dp;x.strokeText(f.a,q.x,q.y);x.fillStyle='#fff';x.fillText(f.a,q.x,q.y);}
   x.globalAlpha=1;
   function mark(lat,lon,col,big,lab){var q=proj(lat,lon);if(q.z<0)return;if(big){var g=x.createRadialGradient(q.x,q.y,0,q.x,q.y,22*dp);g.addColorStop(0,'rgba(255,230,120,.95)');g.addColorStop(1,'rgba(255,200,60,0)');x.fillStyle=g;x.beginPath();x.arc(q.x,q.y,22*dp,0,6.3);x.fill();}x.beginPath();x.arc(q.x,q.y,(big?6:5)*dp,0,6.3);x.fillStyle=col;x.fill();x.strokeStyle='#000';x.lineWidth=1.5*dp;x.stroke();}
   mark(S.dec,S.lon,'#ffd84a',true);var MM=glMoonC(),qm=proj(MM.lat,MM.lon);if(qm.z>0)glMoonDot(x,qm.x,qm.y,dp);if(CITY)mark(CITY.lat,CITY.lon,'#ff4d6d',false);
@@ -1286,7 +1286,7 @@ function glDrawFlat(){
   /* أضواء المدن في الجانب المظلم */
   var o=GL.lt||(GL.lt=document.createElement('canvas'));o.width=W;o.height=H;var ox=o.getContext('2d');ox.clearRect(0,0,W,H);ox.globalCompositeOperation='source-over';region(GL.tex.night,2048,1024,ox);ox.globalCompositeOperation='destination-in';region(GL.shadeN,360,180,ox);
   x.globalCompositeOperation='lighter';x.globalAlpha=.9;x.drawImage(o,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';
-  region(GL.ov,2048,1024,x);
+  region(GL.ov,GL.ov.width||1024,GL.ov.height||512,x);
   /* خطوط الشفق */
   var px=function(lon){var d=(lon-F.cx);d=((d+540)%360)-180;return W/2+d/(360/z)*W;};
   var curves=GL.curves&&Date.now()-GL.curvesT<15000?GL.curves:(GL.curves=glCurves(),GL.curvesT=Date.now(),GL.curves);
@@ -1317,7 +1317,7 @@ function glHtml(){
   +'<canvas id="hjGlCvF" width="900" height="450" style="display:none;width:100%;touch-action:none;border-radius:12px;background:#02050f"></canvas><div id="hjGlMsg" style="display:none;position:absolute;left:8px;right:8px;top:40%;text-align:center;background:#000c;border:1px solid #d4af37;border-radius:12px;padding:10px;color:#f3d27a;font-size:13px;line-height:1.8"></div></div>'
   +'<style>.gtb{border:1px solid rgba(159,180,230,.45);background:transparent;color:#dfe8ff;border-radius:16px;padding:7px 9px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}</style>'
   +'<div class="card" id="hjGlTime" style="padding:12px;border-color:#9fb4e6;margin-top:8px"><b style="color:#dfe8ff;font-size:17px">التحويل الزمني (توقيت UTC)</b><div id="hjGlTS" style="margin:4px 0 6px;font-size:14px"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><input type="date" id="hjGlTD" min="1601-01-01" max="2149-12-31" style="flex:1 1 140px"><input type="time" id="hjGlTT" style="flex:1 1 100px"></div><div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center"><button type="button" class="gtb" data-d="m-1">− شهر ميلادي</button><button type="button" class="gtb" data-d="s-1">− شهر قمري</button><button type="button" class="gtb" data-d="-1440">− يوم</button><button type="button" class="gtb" data-d="-60">− ساعة</button><button type="button" class="gtb" data-d="now" style="background:#d4af3755">الآن (مباشر)</button><button type="button" class="gtb" data-d="60">+ ساعة</button><button type="button" class="gtb" data-d="1440">+ يوم</button><button type="button" class="gtb" data-d="s1">+ شهر قمري</button><button type="button" class="gtb" data-d="m1">+ شهر ميلادي</button></div><div class="sm" style="margin-top:6px;font-size:12px;color:#8c99bd;line-height:1.8">يتحرك بالكرة: الشمس والقمر وخط الشفق والقوائم، لأي لحظة بين 1601 و2149 م. الشهر القمري = 29.53059 يومًا (الشهر الاقتراني) وهو أنسب لمتابعة الأطوار.</div></div>'
-  +'<div id="hjGlZoom" style="display:none;gap:6px;justify-content:center;margin:6px 0"><button type="button" class="glb" data-g="zi">تكبير +</button><button type="button" class="glb" data-g="zo">تصغير −</button></div>'
+  +'<div id="hjGlZoom" style="display:none;gap:6px;justify-content:center;margin:6px 0"><button type="button" class="glb" data-g="zi">تكبير +</button><button type="button" class="glb" data-g="zo">تصغير −</button><button type="button" class="glb" data-g="rot" id="hjGlBrot">تدوير تلقائي: متوقف</button></div>'
   +'<div class="sm" id="hjGlNow" style="text-align:center"></div>'
   +'<div class="sm" style="text-align:center;margin-top:2px;font-size:12px;color:#f3d27a">المس دولة لترى شروقها وغروبها اليوم، أو المس أي خط لتعرف هل هو خط شروق أم غروب. اسحب لتدوير الخريطة، واستعمل التكبير والتصغير (أو اقرص بإصبعين).</div>'
   +'<div id="hjGlInfo"></div>'
@@ -1328,6 +1328,12 @@ function glHtml(){
   +'<details class="dsec"><summary>كيف تُحسب القوائم والقمر وما حدودها؟</summary><div class="db"><div class="sm" style="line-height:1.9">لكل دولة عاصمة واحدة بإحداثياتها (بيانات Natural Earth) ومنطقتها الزمنية. نحسب عندها ارتفاع الشمس: h = arcsin(sin φ · sin δ + cos φ · cos δ · cos H). وقت الشروق والغروب يُحلّ عدديًا عند ارتفاع −0.8333° (انكسار الجو ونصف قطر الشمس)، والمدة المعروضة = الفرق بين ذلك الوقت واللحظة المعروضة، مقرّبًا إلى الدقيقة.<br>القمر: نقطة سمت القمر = (δ، α − GAST) من نظرية ELP/MPP02 (راجع المنهج والدقة).<br><b>حدود:</b> الدول القطبية في نهار أو ليل متواصل لا تظهر. الوقت من ساعة جهازك في الوضع المباشر. الحساب هندسي بلا تضاريس ولا غيوم.</div></div></details></div>';
 }
 function glTerm(){var S=glSunC(),c=CITY?CITY.lon:0,a1=S.lon+90,a2=S.lon-90,d=function(x,y){return Math.abs(((x-y+540)%360)-180);};GL.lon0=((d(a1,c)<d(a2,c)?a1:a2)+540)%360-180;GL.lat0=25;}
+function glRes(k){
+  var g=GL.cvG,o=GL.cvO;if(!g)return;var W=Math.round(640*k);
+  if(g.width!==W){g.width=W;g.height=W;}
+  if(o&&o.width!==W){o.width=W;o.height=W;}
+  GL.dirty=1;
+}
 function glMsg(t){var e=$('hjGlMsg');if(!e)return;if(t){e.style.display='block';e.innerHTML=t;}else e.style.display='none';}
 function glSetMode(m){
   GL.mode=m;GL.dirty=1;
@@ -1352,7 +1358,7 @@ function glPaint(){
   if(!ok){GL.glOK=false;glSetMode('flat');var bg=$('hjGlBg');if(bg)bg.style.display='none';glMsg('الكرة ثلاثية الأبعاد غير متاحة على هذا الجهاز ('+GL.err+'). تظهر الخريطة المسطحة بدلًا منها.');setTimeout(function(){glMsg('');},9000);}
   else GL.glOK=true;
   if(!GL.bound){glBind();glBindT();GL.bound=1;}
-  glTerm();GL.rot=GL.glOK;GL.dirty=1;
+  glTerm();GL.rot=false;GL.dirty=1;
   window.__glPrevAt=performance.now();
   setTimeout(function(){if(GL.ready&&!GL.ov){glBuildOverlay();if(GL.gl&&GL.glOK){try{glUpTex();glDrawGlobe();}catch(e){}}}},80);
   glLoad(function(){});
@@ -1375,7 +1381,7 @@ function glStart(){
   if(GL.glOK&&GL.ready&&GL.gl){
     glMsg('');
     if(!GL.bound){glBind();glBindT();GL.bound=1;}
-    glTerm();GL.rot=true;GL.dirty=1;glDrawGlobe();
+    glTerm();GL.rot=false;GL.dirty=1;glDrawGlobe();
     window.__glPrevAt=performance.now();
     glLoad(function(){});
     return;
@@ -1390,13 +1396,13 @@ function glBind(){
   var cv=GL.cvG,cf=GL.cvF,tapInfo=null;
   var pts={},pin=null;
   function pd(){var k=Object.keys(pts);if(k.length<2)return 0;var a=pts[k[0]],b=pts[k[1]];return Math.hypot(a.x-b.x,a.y-b.y);}
-  cv.addEventListener('pointerdown',function(e){pts[e.pointerId]={x:e.clientX,y:e.clientY};if(Object.keys(pts).length===2){pin={d:pd(),z:GL.gz};GL.drag=null;GL.rot=false;return;}GL.drag={x:e.clientX,y:e.clientY,t:performance.now(),x0:e.clientX,y0:e.clientY};GL.vel=0;GL.rot=false;try{cv.setPointerCapture(e.pointerId);}catch(x){}});
+  cv.addEventListener('pointerdown',function(e){glRes(0.5);if(GL.cvO)GL.cvO.style.opacity='0';pts[e.pointerId]={x:e.clientX,y:e.clientY};if(Object.keys(pts).length===2){pin={d:pd(),z:GL.gz};GL.drag=null;GL.rot=false;return;}GL.drag={x:e.clientX,y:e.clientY,t:performance.now(),x0:e.clientX,y0:e.clientY};GL.vel=0;GL.rot=false;try{cv.setPointerCapture(e.pointerId);}catch(x){}});
   cv.addEventListener('pointermove',function(e){if(pts[e.pointerId]){pts[e.pointerId].x=e.clientX;pts[e.pointerId].y=e.clientY;}
     if(pin){var d=pd();if(d>0&&pin.d>0){GL.gz=Math.max(1,Math.min(5,pin.z*d/pin.d));GL.dirty=1;}return;}
     var d=GL.drag;if(!d)return;var now=performance.now(),k=0.4*(cv.width/cv.getBoundingClientRect().width)*0.62/GL.gz,dx=(e.clientX-d.x)*k;GL.lon0-=dx;GL.lat0=Math.max(-85,Math.min(85,GL.lat0+(e.clientY-d.y)*k));GL.vel=-dx/Math.max(8,now-d.t);GL.drag={x:e.clientX,y:e.clientY,t:now,x0:d.x0,y0:d.y0};GL.dirty=1;});
   cv.addEventListener('wheel',function(e){e.preventDefault();GL.gz=Math.max(1,Math.min(5,GL.gz*(e.deltaY<0?1.15:1/1.15)));GL.dirty=1;},{passive:false});
-  cv.addEventListener('pointerup',function(e){delete pts[e.pointerId];if(pin){if(Object.keys(pts).length<2)pin=null;GL.drag=null;return;}var d=GL.drag;GL.drag=null;if(d&&Math.abs(e.clientX-d.x0)+Math.abs(e.clientY-d.y0)<6){GL.vel=0;var r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*2-1,py=1-(e.clientY-r.top)/r.height*2,R=0.93*GL.gz,xx=px/R,yy=py/R,r2=xx*xx+yy*yy;if(r2<=1){var Rd=Math.PI/180,zz=Math.sqrt(1-r2),p0=GL.lat0*Rd,sphi=yy*Math.cos(p0)+zz*Math.sin(p0),lat=Math.asin(sphi)/Rd,lon=GL.lon0+Math.atan2(xx,zz*Math.cos(p0)-yy*Math.sin(p0))/Rd;lon=((lon+540)%360)-180;if(glLineTap(lat,lon,1.2/GL.gz))return;var f=glNearest(lat,lon,12/GL.gz);if(f)glInfo(f);}}});
-  cv.addEventListener('pointercancel',function(e){delete pts[e.pointerId];pin=null;GL.drag=null;});
+  cv.addEventListener('pointerup',function(e){glRes(1);if(GL.cvO)GL.cvO.style.opacity='1';GL.dirty=1;delete pts[e.pointerId];if(pin){if(Object.keys(pts).length<2)pin=null;GL.drag=null;return;}var d=GL.drag;GL.drag=null;if(d&&Math.abs(e.clientX-d.x0)+Math.abs(e.clientY-d.y0)<6){GL.vel=0;var r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*2-1,py=1-(e.clientY-r.top)/r.height*2,R=0.93*GL.gz,xx=px/R,yy=py/R,r2=xx*xx+yy*yy;if(r2<=1){var Rd=Math.PI/180,zz=Math.sqrt(1-r2),p0=GL.lat0*Rd,sphi=yy*Math.cos(p0)+zz*Math.sin(p0),lat=Math.asin(sphi)/Rd,lon=GL.lon0+Math.atan2(xx,zz*Math.cos(p0)-yy*Math.sin(p0))/Rd;lon=((lon+540)%360)-180;if(glLineTap(lat,lon,1.2/GL.gz))return;var f=glNearest(lat,lon,12/GL.gz);if(f)glInfo(f);}}});
+  cv.addEventListener('pointercancel',function(e){glRes(1);if(GL.cvO)GL.cvO.style.opacity='1';GL.dirty=1;delete pts[e.pointerId];pin=null;GL.drag=null;});
   var fd=null;
   cf.addEventListener('pointerdown',function(e){fd={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};try{cf.setPointerCapture(e.pointerId);}catch(x){}});
   cf.addEventListener('pointermove',function(e){if(!fd)return;var r=cf.getBoundingClientRect(),F=GL.fm,sx=360/F.z/r.width,sy=180/F.z/r.height;F.cx-=(e.clientX-fd.x)*sx;F.cy+=(e.clientY-fd.y)*sy;F.cx=((F.cx+540)%360)-180;F.cy=Math.max(-85,Math.min(85,F.cy));fd.x=e.clientX;fd.y=e.clientY;GL.dirty=1;});
@@ -1405,7 +1411,7 @@ function glBind(){
   cf.addEventListener('wheel',function(e){e.preventDefault();GL.fm.z=Math.max(1,Math.min(8,GL.fm.z*(e.deltaY<0?1.2:1/1.2)));GL.dirty=1;},{passive:false});
   document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.glb');if(!b)return;var g=b.dataset.g;GL.vel=0;
     if(g==='mg'&&GL.glOK){glSetMode('globe');}else if(g==='mf'){glSetMode('flat');}
-    else if(g==='moon'){var MM=glMoonC();GL.lon0=MM.lon;GL.lat0=MM.lat;GL.rot=false;GL.fm.cx=MM.lon;GL.fm.cy=MM.lat;}else if(g==='sun'){var S=glSunC();GL.lon0=S.lon;GL.lat0=S.dec;GL.rot=false;}else if(g==='me'&&CITY){GL.lon0=CITY.lon;GL.lat0=CITY.lat;GL.rot=false;GL.fm.cx=CITY.lon;GL.fm.cy=CITY.lat;}else if(g==='term'){glTerm();GL.rot=false;}else if(g==='rot'){GL.rot=!GL.rot;}
+    else if(g==='moon'){var MM=glMoonC();GL.lon0=MM.lon;GL.lat0=MM.lat;GL.rot=false;GL.fm.cx=MM.lon;GL.fm.cy=MM.lat;}else if(g==='sun'){var S=glSunC();GL.lon0=S.lon;GL.lat0=S.dec;GL.rot=false;}else if(g==='me'&&CITY){GL.lon0=CITY.lon;GL.lat0=CITY.lat;GL.rot=false;GL.fm.cx=CITY.lon;GL.fm.cy=CITY.lat;}else if(g==='term'){glTerm();GL.rot=false;}else if(g==='rot'){GL.rot=!GL.rot;var rb=$('hjGlBrot');if(rb)rb.textContent='تدوير تلقائي: '+(GL.rot?'يعمل':'متوقف');}
     else if(g==='zi'){if(GL.mode==='globe')GL.gz=Math.min(5,GL.gz*1.4);else GL.fm.z=Math.min(8,GL.fm.z*1.5);}else if(g==='zo'){if(GL.mode==='globe')GL.gz=Math.max(1,GL.gz/1.4);else GL.fm.z=Math.max(1,GL.fm.z/1.5);}else if(g==='zr'){GL.gz=1;GL.fm={cx:10,cy:25,z:1};}
     GL.dirty=1;});
 }
@@ -1422,14 +1428,14 @@ function glFrame(ts){requestAnimationFrame(glFrame);var e=document.getElementByI
     if(GL.rot&&!GL.drag){GL.lon0+=dt*0.004;moving=true;}
     if(!GL.drag&&Math.abs(GL.vel)>0.0004){GL.lon0+=GL.vel*dt;GL.vel*=Math.pow(0.992,dt);moving=true;}
   }
-  if(!(moving||GL.dirty))return;GL.dirty=0;
+  if(!(moving||GL.dirty)){GL.idle=1;return;}GL.idle=0;GL.dirty=0;window.__glDraws=(window.__glDraws||0)+1;
   try{
     if(GL.mode==='globe'){GL.lon0=((GL.lon0+540)%360)-180;if(!glDrawGlobe()){GL.glOK=false;glSetMode('flat');glMsg('الكرة غير متاحة: '+GL.err+' — عرض الخريطة المسطحة.');}}
     else{var W=GL.cvF.getBoundingClientRect().width||340,dp=Math.min(window.devicePixelRatio||1,2),cw=Math.round(Math.max(320,Math.min(1000,W*dp)));if(GL.cvF.width!==cw){GL.cvF.width=cw;GL.cvF.height=Math.round(cw/2);}if(!glDrawFlat())glMsg('تعذّر رسم الخريطة.');}
   }catch(er){glMsg('تعذّر الرسم على هذا الجهاز: '+(er&&er.message?er.message:er));}
 }
 function glSlow(){var e=document.getElementById('hjGlobe');if(!e||e.style.display==='none')return;glList();GL.dirty=1;GL.shadeT=0;}
-setInterval(glSlow,15000);requestAnimationFrame(glFrame);
+setInterval(glSlow,45000);requestAnimationFrame(glFrame);
 window.__gl={GL:GL,curves:glCurves,tap:glLineTap,sun:glSun,flat:function(){return glDrawFlat();},globe:function(){return glDrawGlobe();}};
 window.hjGlobeOpen=function(){GL.dirty=1;glList();};
 try{setTimeout(function(){if(!GL.cvG)GL.cvG=document.getElementById('hjGlCvG');if(!GL.cvO)GL.cvO=document.getElementById('hjGlCvO');if(!GL.cvF)GL.cvF=document.getElementById('hjGlCvF');glWarm();},2000);}catch(e){}
