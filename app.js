@@ -1498,7 +1498,7 @@ window.__falakCityLatin=function(n){
     if(n.slice(0,2)==='\u00b7 '&&m2[n.slice(2)])return '\u00b7 '+m2[n.slice(2)];
     var pp=n.split(' \u2014 ');if(pp.length===2&&m2[pp[0]])return m2[pp[0]];
     return null;}catch(e){return null;}};
-window.__falakRebuild=function(){try{buildPick();}catch(e){}try{fillTz();}catch(e){}try{refreshAll();}catch(e){}};
+window.__falakRebuild=function(){try{buildPick();}catch(e){}try{fillTz();}catch(e){}try{refreshAll();}catch(e){}try{var lb=document.getElementById('libSources');if(lb)lb.removeAttribute('data-done');if(window.libRender)window.libRender();if(window.libTranslate)window.libTranslate();}catch(e){}try{if(window.I18N&&I18N.applyTo){['pg-lib','pg-wing','pg-hijri'].forEach(function(id){var e=document.getElementById(id);if(e)I18N.applyTo(e);});}}catch(e){}};
 })();
 
 /* v5.3 mind maps: من تصميم سفيان زعيم */

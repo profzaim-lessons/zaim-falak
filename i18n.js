@@ -518,9 +518,49 @@ var I18N = (function(){
 "س":{fr:"h",en:"h",es:"h",pt:"h"},
 "● مباشر الآن:":{fr:"● En direct :",en:"● Live now:",es:"● En directo:",pt:"● Em direto:"},
 "مباشر الآن:":{fr:"En direct :",en:"Live now:",es:"En directo:",pt:"Em direto:"},
+"اقتراح فلكي تقريبي: وقت الاعتدال بدقة بضع دقائق، وتاريخ الانقلاب بدقة اليوم (ميل الشمس يكاد لا يتغير عندها). الأوقات بالتوقيت المعتمد للمدينة المختارة (Greenwich GMT+0).":{fr:"Proposition astronomique approchée : l'heure de l'équinoxe à quelques minutes près, la date du solstice au jour près (la déclinaison du Soleil n'y change presque pas). Heures à l'heure légale de la ville choisie.",en:"Approximate astronomical proposal: equinox time to within a few minutes, solstice date to the day (the Sun's declination barely changes there). Times in the chosen city's official time.",es:"Propuesta astronómica aproximada: la hora del equinoccio con pocos minutos, la fecha del solsticio al día (la declinación del Sol apenas cambia ahí). Horas en la hora oficial de la ciudad elegida.",pt:"Proposta astronómica aproximada: a hora do equinócio com poucos minutos, a data do solstício ao dia (a declinação do Sol quase não muda aí). Horas na hora oficial da cidade escolhida."},
+"عتبات قوس النور وقوس الرؤية والمكث والارتفاع كما نقلها ابن عبد الرزاق، وعتبة قوس النور عند العلمي الحسني كما نقلها خربوش الإفراني.":{fr:"Les seuils d'arc de lumière, d'arc de vision, de délai et de hauteur tels que rapportés par Ibn Abd al-Razzaq, et le seuil d'arc de lumière chez al-Alami al-Hasani tel que rapporté par Kharrouch al-Ifrani.",en:"The arc-of-light, arc-of-vision, lag and altitude thresholds as reported by Ibn Abd al-Razzaq, and the arc-of-light threshold in al-Alami al-Hasani as reported by Kharrouch al-Ifrani.",es:"Los umbrales de arco de luz, arco de visión, retardo y altura tal como los transmite Ibn Abd al-Razzaq, y el umbral de arco de luz en al-Alami al-Hasani tal como lo transmite Kharrouch al-Ifrani.",pt:"Os limites de arco de luz, arco de visão, atraso e altura tal como transmitidos por Ibn Abd al-Razzaq, e o limite de arco de luz em al-Alami al-Hasani tal como transmitido por Kharrouch al-Ifrani."},
+"ليل كامل":{fr:"Nuit entière",en:"Whole night",es:"Noche entera",pt:"Noite inteira"},
+"الشروق القادم":{fr:"Prochain lever",en:"Next sunrise",es:"Próxima salida",pt:"Próximo nascer"},
+"الغروب بعده":{fr:"Coucher ensuite",en:"Next sunset",es:"Puesta después",pt:"Pôr do sol depois"},
+"الآن":{fr:"maintenant",en:"now",es:"ahora",pt:"agora"},
+"منذ دقيقة":{fr:"il y a une minute",en:"a minute ago",es:"hace un minuto",pt:"há um minuto"},
+"منذ دقيقتين":{fr:"il y a deux minutes",en:"two minutes ago",es:"hace dos minutos",pt:"há dois minutos"},
+"بعد دقيقة":{fr:"dans une minute",en:"in a minute",es:"en un minuto",pt:"daqui a um minuto"},
+"بعد دقيقتين":{fr:"dans deux minutes",en:"in two minutes",es:"en dos minutos",pt:"daqui a dois minutos"},
+"الحساب: موضع القمر الظاهري الجيومركزي من نظرية ELP/MPP02، وخط الطول = الصعود المستقيم − زمن غرينيتش الفلكي الظاهري (طُبّق عليه تصحيح التمايل). خط العرض هنا هو الميل الجيومركزي (الفرق عن الجيوديسي أقل من 0.2°). الجزء المضاء تقريبي: (1 − cos الاستطالة) / 2.":{fr:"Calcul : position apparente géocentrique de la Lune par la théorie ELP/MPP02, et longitude = ascension droite − temps sidéral apparent de Greenwich (correction de la nutation appliquée). La latitude ici est la déclinaison géocentrique (moins de 0,2° d'écart avec la géodésique). La fraction éclairée est approchée : (1 − cos élongation) / 2.",en:"Computation: geocentric apparent position of the Moon from ELP/MPP02, and longitude = right ascension − apparent sidereal time at Greenwich (nutation correction applied). Latitude here is geocentric declination (under 0.2° from the geodetic value). The lit fraction is approximate: (1 − cos elongation) / 2.",es:"Cálculo: posición aparente geocéntrica de la Luna según ELP/MPP02, y longitud = ascensión recta − tiempo sidéreo aparente de Greenwich (con corrección de nutación). La latitud aquí es la declinación geocéntrica (menos de 0,2° respecto a la geodésica). La fracción iluminada es aproximada: (1 − cos elongación) / 2.",pt:"Cálculo: posição aparente geocêntrica da Lua pela teoria ELP/MPP02, e longitude = ascensão reta − tempo sideral aparente de Greenwich (com correção de nutação). A latitude aqui é a declinação geocêntrica (menos de 0,2° face à geodésica). A fração iluminada é aproximada: (1 − cos elongação) / 2."},
+"العواصم كلها + أكبر المدن في العالم (أكثر من 250 ألف نسمة)، كل سطر: المدينة والدولتها، الوقت المحلي مع فرق GMT، والمدة بعد/منذ الحدث. النافذة تبدأ بـ±15 دقيقة وتتوسع تلقائيًا حتى يوجد شروق وغروب، ولا تُعرض أكثر من مدينتين لكل بلد حتى تبقى القائمة عالمية متنوعة. تُحسب اللحظة عدديًا عند ارتفاع −0.8333° من موقع المدينة نفسها.":{fr:"Toutes les capitales + les plus grandes villes du monde (plus de 250 000 habitants) ; chaque ligne : la ville et son pays, l'heure locale avec l'écart GMT, et le temps restant depuis/après l'événement. La fenêtre part de ±15 minutes et s'élargit automatiquement jusqu'à contenir un lever et un coucher, et pas plus de deux villes par pays pour que la liste reste mondiale et variée. L'instant est calculé numériquement à l'altitude −0,8333° depuis la position de la ville elle-même.",en:"All capitals plus the world's largest cities (over 250,000 people); each line shows the city and its country, local time with the GMT offset, and the time until/since the event. The window starts at ±15 minutes and widens automatically until a sunrise and a sunset are found, with no more than two cities per country so the list stays global and varied. The instant is solved numerically at −0.8333° altitude from the city's own position.",es:"Todas las capitales + las mayores ciudades del mundo (más de 250.000 habitantes); cada línea: la ciudad y su país, la hora local con la diferencia GMT, y el tiempo hasta/desde el evento. La ventana empieza en ±15 minutos y se amplía automáticamente hasta que hay una salida y una puesta, sin más de dos ciudades por país para que la lista siga siendo mundial y variada. El instante se calcula numéricamente a −0,8333° de altura desde la posición de la propia ciudad.",pt:"Todas as capitais + as maiores cidades do mundo (mais de 250 000 habitantes); cada linha: a cidade e o seu país, a hora local com a diferença GMT, e o tempo até/desde o evento. A janela começa em ±15 minutos e alarga-se automaticamente até haver um nascer e um pôr, sem mais de duas cidades por país para a lista continuar mundial e variada. O instante é calculado numericamente a −0,8333° de altura a partir da posição da própria cidade."},
+"فوق خط العرض":{fr:"au-dessus de la latitude",en:"above latitude",es:"sobre la latitud",pt:"sobre a latitude"},
+"وخط الطول":{fr:"et de la longitude",en:"and longitude",es:"y la longitud",pt:"e a longitude"},
 "جارٍ حساب أيام الشهر…":{fr:"Calcul des jours du mois…",en:"Computing the month's days…",es:"Calculando los días del mes…",pt:"Calculando os dias do mês…"}
   };
   var R=[
+   [/^الشمس فوق خط العرض (.+) وخط الطول (.+)$/,{fr:"Soleil au-dessus de la latitude $1 et de la longitude $2",en:"Sun above latitude $1 and longitude $2",es:"Sol sobre la latitud $1 y la longitud $2",pt:"Sol sobre a latitude $1 e a longitude $2"}],
+   [/^منذ (.+) دقيقة$/,{fr:"il y a $1 minutes",en:"$1 minutes ago",es:"hace $1 minutos",pt:"há $1 minutos"}],
+   [/^الشمس فوق خط العرض (.+) وخط الطول (.+)$/,{fr:"Soleil au-dessus de la latitude $1 et de la longitude $2",en:"Sun above latitude $1 and longitude $2",es:"Sol sobre la latitud $1 y la longitud $2",pt:"Sol sobre a latitude $1 e a longitude $2"}],
+   [/^الوقت الحالي \(UTC\): (.+)$/,{fr:"Heure actuelle (UTC) : $1",en:"Current time (UTC): $1",es:"Hora actual (UTC): $1",pt:"Hora atual (UTC): $1"}],
+   [/^في مدينتك: (.+)$/,{fr:"Dans votre ville : $1",en:"In your city: $1",es:"En su ciudad: $1",pt:"Na sua cidade: $1"}],
+   [/^منذ (.+) دقائق$/,{fr:"il y a $1 minutes",en:"$1 minutes ago",es:"hace $1 minutos",pt:"há $1 minutos"}],
+   [/^بعد (.+) دقائق$/,{fr:"dans $1 minutes",en:"in $1 minutes",es:"en $1 minutos",pt:"daqui a $1 minutos"}],
+   [/^بعد (.+) دقيقة$/,{fr:"dans $1 minutes",en:"in $1 minutes",es:"en $1 minutos",pt:"daqui a $1 minutos"}],
+   [/^بعد (.+) س (.+) د$/,{fr:"dans $1 h $2 min",en:"in $1 h $2 min",es:"en $1 h $2 min",pt:"daqui a $1 h $2 min"}],
+   [/^(.+) \(غدًا\)$/,{fr:"$1 (demain)",en:"$1 (tomorrow)",es:"$1 (mañana)",pt:"$1 (amanhã)"}],
+   [/^الشروق \((.+)\)$/,{fr:"Lever ($1)",en:"Sunrise ($1)",es:"Salida ($1)",pt:"Nascer ($1)"}],
+   [/^الغروب \((.+)\)$/,{fr:"Coucher ($1)",en:"Sunset ($1)",es:"Puesta ($1)",pt:"Pôr do sol ($1)"}],
+   [/^· (.+)° شمالًا$/,{fr:"· $1° nord",en:"· $1° north",es:"· $1° norte",pt:"· $1° norte"}],
+   [/^· (.+)° جنوبًا$/,{fr:"· $1° sud",en:"· $1° south",es:"· $1° sur",pt:"· $1° sul"}],
+   [/^اللغة: العربية · السنة: غير محدد$/,{fr:"Langue : arabe · Année : non précisée",en:"Language: Arabic · Year: unspecified",es:"Idioma: árabe · Año: no indicado",pt:"Idioma: árabe · Ano: não indicado"}],
+   [/^اللغة: الإنجليزية · السنة: غير محدد$/,{fr:"Langue : anglais · Année : non précisée",en:"Language: English · Year: unspecified",es:"Idioma: inglés · Año: no indicado",pt:"Idioma: inglês · Ano: não indicado"}],
+   [/^اللغة: الإنجليزية · السنة: الطبعة الثانية$/,{fr:"Langue : anglais · Année : 2e édition",en:"Language: English · Year: 2nd edition",es:"Idioma: inglés · Año: 2.ª edición",pt:"Idioma: inglês · Ano: 2.ª edição"}],
+   [/^اللغة: العربية والإنجليزية · السنة: محدّثة$/,{fr:"Langue : arabe et anglais · Année : mise à jour",en:"Language: Arabic and English · Year: updated",es:"Idioma: árabe e inglés · Año: actualizado",pt:"Idioma: árabe e inglês · Ano: atualizado"}],
+   [/^اللغة: الإنجليزية · السنة: الطبعة الثالثة 2013$/,{fr:"Langue : anglais · Année : 3e édition 2013",en:"Language: English · Year: 3rd edition 2013",es:"Idioma: inglés · Año: 3.ª edición 2013",pt:"Idioma: inglês · Ano: 3.ª edição 2013"}],
+   [/^اللغة: الإنجليزية · السنة: 2024 \(حسب فهرس البحث\)$/,{fr:"Langue : anglais · Année : 2024 (selon l'index de recherche)",en:"Language: English · Year: 2024 (per the search index)",es:"Idioma: inglés · Año: 2024 (según el índice de búsqueda)",pt:"Idioma: inglês · Ano: 2024 (segundo o índice de pesquisa)"}],
+   [/^اللغة: الإنجليزية · السنة: رُفع 2025 \(حسب الرابط\)$/,{fr:"Langue : anglais · Année : mis en ligne en 2025 (selon le lien)",en:"Language: English · Year: uploaded 2025 (per the link)",es:"Idioma: inglés · Año: subido en 2025 (según el enlace)",pt:"Idioma: inglês · Ano: carregado em 2025 (segundo a ligação)"}],
+   [/^اللغة: الإنجليزية · السنة: 2004 \(نشر إلكتروني 2006\)$/,{fr:"Langue : anglais · Année : 2004 (publication électronique 2006)",en:"Language: English · Year: 2004 (electronic publication 2006)",es:"Idioma: inglés · Año: 2004 (publicación electrónica 2006)",pt:"Idioma: inglês · Ano: 2004 (publicação eletrónica 2006)"}],
+   [/^اللغة: الإنجليزية · السنة: 2026 \(نشرة شهر (.+)\)$/,{fr:"Langue : anglais · Année : 2026 (bulletin de $1)",en:"Language: English · Year: 2026 (bulletin of $1)",es:"Idioma: inglés · Año: 2026 (boletín de $1)",pt:"Idioma: inglês · Ano: 2026 (boletim de $1)"}],
+   [/^اللغة: الإنجليزية · السنة: 1998 \(حقوق التاج البريطاني\)$/,{fr:"Langue : anglais · Année : 1998 (droits de la Couronne britannique)",en:"Language: English · Year: 1998 (British Crown copyright)",es:"Idioma: inglés · Año: 1998 (derechos de la Corona británica)",pt:"Idioma: inglês · Ano: 1998 (direitos da Coroa britânica)"}],
+   [/^اللغة: الإنجليزية · السنة: 2000 أو 2001 \(حسب اسم الملف\)$/,{fr:"Langue : anglais · Année : 2000 ou 2001 (selon le nom du fichier)",en:"Language: English · Year: 2000 or 2001 (per the file name)",es:"Idioma: inglés · Año: 2000 o 2001 (según el nombre del archivo)",pt:"Idioma: inglês · Ano: 2000 ou 2001 (segundo o nome do ficheiro)"}],
+   [/^اللغة: التركية · السنة: 30 مايو 2016$/,{fr:"Langue : turc · Année : 30 mai 2016",en:"Language: Turkish · Year: 30 May 2016",es:"Idioma: turco · Año: 30 de mayo de 2016",pt:"Idioma: turco · Ano: 30 de maio de 2016"}],
    [/^مقارنة بالأمس: النهار أقصر بـ$/,{fr:"Comparé à hier : jour plus court de",en:"Versus yesterday: daylight shorter by",es:"Comparado con ayer: día más corto en",pt:"Comparado com ontem: dia mais curto em"}],
    [/^مقارنة بالأمس: النهار أطول بـ$/,{fr:"Comparé à hier : jour plus long de",en:"Versus yesterday: daylight longer by",es:"Comparado con ayer: día más largo en",pt:"Comparado com ontem: dia mais longo em"}],
    [/^مقارنة بالأمس: النهار أقصر بـ (.+) د (.+) ث$/,{fr:"Comparé à hier : jour plus court de $1 min $2 s",en:"Versus yesterday: daylight shorter by $1 min $2 s",es:"Comparado con ayer: día más corto en $1 min $2 s",pt:"Comparado com ontem: dia mais curto em $1 min $2 s"}],
@@ -753,10 +793,13 @@ var I18N = (function(){
       out=n;}
     return hit?out:s;
   }
-  function tr(s){
+  function tr(s,d){
+    d=d||0;
     s=norm(s);
     var e=D[s];if(e&&e[lang])return UNITS(e[lang]);
-    for(var i=0;i<R.length;i++){var m=s.match(R[i][0]);if(m){var t=R[i][1][lang];if(t){for(var j=m.length-1;j>=1;j--)t=t.split('$'+j).join(m[j]);t=UNITS(TOK(t));return t;}}}
+    for(var i=0;i<R.length;i++){var m=s.match(R[i][0]);if(m){var t=R[i][1][lang];if(t){for(var j=m.length-1;j>=1;j--)t=t.split('$'+j).join(m[j]);t=UNITS(TOK(t));
+      if(d<2&&/[\u0600-\u06FF]/.test(t)){t=t.replace(/[\u0600-\u06FF][\u0600-\u06FF\s\d°.,،\-–—()\/·]*[\u0600-\u06FF°]/g,function(mm){var rr=null;try{rr=tr(mm,d+1);}catch(e){}return (rr!==null&&rr!==undefined&&rr!=='')?rr:mm;});}
+      return t;}}}
     var c1=cname(s);if(c1!==null)return c1;
     var t3=TOK(s);if(t3!==s)return UNITS(t3);
     return null;
@@ -766,7 +809,7 @@ var I18N = (function(){
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
     var n,list=[];
     while(n=w.nextNode()){if(n.nodeValue&&n.nodeValue.trim())list.push(n);}
-    list.forEach(function(t){
+    list.forEach(function(t){try{
       if(t.__w===undefined||t.nodeValue!==t.__w){orig.set(t,t.nodeValue);}
       var o=orig.get(t);
       if(lang==='ar'){if(t.nodeValue!==o)t.nodeValue=o;t.__w=t.nodeValue;return;}
@@ -774,7 +817,7 @@ var I18N = (function(){
       if(v!==null){var lead=o.match(/^\s*/)[0],trail=o.match(/\s*$/)[0];if(t.nodeValue!==lead+v+trail)t.nodeValue=lead+v+trail;}
       else if(t.nodeValue!==o)t.nodeValue=o;
       t.__w=t.nodeValue;
-    });
+    }catch(e){}});
     root.querySelectorAll&&root.querySelectorAll('[placeholder],[title]').forEach(function(e){
       ['placeholder','title'].forEach(function(a){
         var v=e.getAttribute(a);if(!v)return;
@@ -785,14 +828,26 @@ var I18N = (function(){
       });
     });
   }
+  function sweep(root){
+    try{
+      var els=root.querySelectorAll('*');
+      for(var i=0;i<els.length;i++){
+        var el=els[i];
+        if(el.children.length)continue;
+        var t=(el.textContent||'').trim();
+        if(!t||t.length<2)continue;
+        var v=tr(t);
+        if(v!==null&&v!==undefined&&v!==''&&v!==t){el.textContent=v;}
+      }
+    }catch(e){}
+  }
   function apply(l){
     if(l&&LANGS.some(function(x){return x[0]===l;}))lang=l;
     applying=true;
     var h=document.documentElement;
     h.setAttribute('lang',lang);h.setAttribute('dir',lang==='ar'?'rtl':'ltr');
     document.body.classList.toggle('lang-ltr',lang!=='ar');
-    walk(document.body);
-    applying=false;
+    try{walk(document.body);}catch(e){}try{sweep(document.body);}catch(e){}finally{applying=false;}
   }
   function boot(){
     try{lang=localStorage.getItem('falak_lang')||'ar';}catch(e){lang='ar';}
@@ -803,5 +858,5 @@ var I18N = (function(){
     var hd=null;new MutationObserver(function(){if(applying)return;clearTimeout(t);t=setTimeout(function(){apply(lang);},60);if(!hd){hd=setTimeout(function(){hd=null;if(t){clearTimeout(t);t=null;}apply(lang);},400);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
-  return {apply:apply,tr:tr,dict:dict,langs:LANGS,get lang(){return lang;}};
+  return {apply:apply,applyTo:function(root){applying=true;try{walk(root);}catch(e){}finally{applying=false;}},tr:tr,dict:dict,langs:LANGS,get lang(){return lang;}};
 })();
