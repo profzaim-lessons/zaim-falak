@@ -516,6 +516,8 @@ var I18N = (function(){
 "د":{fr:"min",en:"min",es:"min",pt:"min"},
 "ث":{fr:"s",en:"s",es:"s",pt:"s"},
 "س":{fr:"h",en:"h",es:"h",pt:"h"},
+"● مباشر الآن:":{fr:"● En direct :",en:"● Live now:",es:"● En directo:",pt:"● Em direto:"},
+"مباشر الآن:":{fr:"En direct :",en:"Live now:",es:"En directo:",pt:"Em direto:"},
 "جارٍ حساب أيام الشهر…":{fr:"Calcul des jours du mois…",en:"Computing the month's days…",es:"Calculando los días del mes…",pt:"Calculando os dias do mês…"}
   };
   var R=[

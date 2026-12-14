@@ -890,6 +890,11 @@ var GLBORO={'new york city':{cap:'نيويورك',n:'الولايات المتح
  'staten island':{cap:'نيويورك',n:'الولايات المتحدة',tz:'America/New_York',lat:40.7143,lon:-74.006,p:8804190},
  'manhattan':{cap:'نيويورك',n:'الولايات المتحدة',tz:'America/New_York',lat:40.7143,lon:-74.006,p:8804190}};
 var GLCITY=null;
+function latByCoord(la,lo){
+  try{if(!window.__cidx){var idx=[];for(var cc in DB.ctry){var L=DB.ctry[cc][1]||[];for(var i=0;i<L.length;i++){var c=L[i];if(!c[0]||String(c[0]).indexOf('http')>-1)continue;idx.push([+c[2],+c[3],c[0],cc]);}}window.__cidx=idx;}
+    var best=null,bd=0.12;for(var k=0;k<window.__cidx.length;k++){var e=window.__cidx[k];var d=Math.abs(e[0]-la)+Math.abs(e[1]-lo);if(d<bd){bd=d;best=e;}}
+    if(!best)return null;var cn=coName(best[3]);return {name:best[2],country:cn};
+  }catch(e){return null;}}
 function glCityList(){
   if(GLCITY)return GLCITY;
   var out=[],seen={};
