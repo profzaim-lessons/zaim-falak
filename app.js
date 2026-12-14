@@ -135,7 +135,7 @@ function monthStart(y,m,mid){
   var r={y:y,m:m,k:k,conj:cj,conjMs:cms,evs:evs,start:start,obsDn:start-1};MSC[key]=r;return r;
 }
 var CSS='<style>.inds{display:block;margin:10px 0 6px}.indh{font-size:13px;color:#f3d27a;font-weight:700;margin:2px 0 4px}.indl{margin:0 18px 6px 0;padding:0;font-size:12.5px;color:#c3d0ee;line-height:1.75}.indl li{margin:2px 0}.indn{font-size:12.5px;color:#e8ecf6;background:#ffffff0d;border-radius:10px;padding:6px 8px;margin:4px 0;line-height:1.7}.indv{font-size:13px;font-weight:700;padding:4px 0 2px}.indv.y{color:#7ee2a8}.indv.o{color:#ffd166}.indv.n{color:#ff8a8a}.ind{border:1px solid #ffffff1a;border-radius:14px;padding:8px 8px 2px;background:#ffffff08;margin:8px 0;overflow:visible}.ind svg{display:block;width:100%;height:auto}.glb{border:1px solid rgba(212,175,55,.4);background:#ffffff0d;color:#f3d27a;border-radius:18px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:700}.hj .fm div{white-space:pre-wrap;overflow-wrap:normal;word-break:normal}.hj .fm bdi,.hj .ph bdi{white-space:nowrap}.hj .fm{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.hj .ph bdi{unicode-bidi:isolate}.hj .lg{background:rgba(243,210,122,.07);border:1px solid rgba(243,210,122,.22);border-radius:10px;padding:6px 10px;margin:8px 0}.hj .lgt{font-size:12.5px;color:#f3d27a;font-weight:700;margin-bottom:2px}.hj .lgr{font-size:12.5px;line-height:1.9;color:#e9eef0;border-top:1px dashed rgba(255,255,255,.08);padding:2px 0}.hj .lgr:first-of-type{border-top:0}.hj .lgs{display:inline-block;min-width:34px;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;color:#ffe9a8;font-weight:700;background:rgba(255,255,255,.07);border-radius:6px;padding:0 6px;margin-left:6px}.hj .lgv{color:#9ff0c0;font-family:ui-monospace,Menlo,Consolas,monospace}@keyframes hjdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes hjrot{from{transform:rotate(0)}to{transform:rotate(var(--a))}}@keyframes hjfade{from{opacity:0}to{opacity:1}}@keyframes hjpop{0%{opacity:0;transform:scale(.2)}70%{transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}@keyframes hjsx{from{transform:scaleX(.05);opacity:.2}to{transform:scaleX(1);opacity:1}}@keyframes hjrise{from{transform:translateY(var(--dy));opacity:.3}to{transform:translateY(0);opacity:1}}.an-draw{stroke-dasharray:1;stroke-dashoffset:0;animation:hjdraw 1.6s ease-out .2s both}.an-rot{animation:hjrot 2s cubic-bezier(.3,.7,.3,1) .2s both}.an-fade{animation:hjfade 1s ease-out 1.2s both}.an-pop{transform-box:fill-box;transform-origin:center;animation:hjpop .9s ease-out 1.3s both}.an-sx{animation:hjsx 1.4s ease-out .2s both}.an-rise{animation:hjrise 1.8s ease-out .2s both}@media (prefers-reduced-motion:reduce){.an-draw,.an-rot,.an-fade,.an-pop,.an-sx,.an-rise{animation:none}}'+'<style>.hj{overflow-wrap:anywhere;word-break:break-word;max-width:100vw}.hj pre,.hj .card{overflow-wrap:anywhere;max-width:100%}.hj details.pf{margin:2px 0 6px}.hj details.pf summary{display:inline-block;font-size:11.5px;color:#1b1300;background:linear-gradient(135deg,#f3d27a,#b98a1f);border-radius:12px;padding:2px 10px;cursor:pointer;list-style:none}.hj details.pf summary::-webkit-details-marker{display:none}.hj .pfb{background:rgba(0,0,0,.28);border:1px solid rgba(243,210,122,.25);border-radius:12px;padding:8px 10px;margin-top:6px}.hj .ph{font-size:13px;line-height:2;color:#e9eef0;margin:4px 0}.hj .fm{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.85;color:#ffe9a8;background:rgba(255,255,255,.05);border-radius:8px;padding:6px 8px;margin:6px 0;text-align:left;overflow-x:auto}#pg-hijri{padding-bottom:20px}.hj{padding:0 14px;position:relative;z-index:1}.hj .card{background:rgba(10,20,28,.86);border:1px solid rgba(212,175,55,.3);border-radius:14px;padding:12px;margin:10px 0;color:#e9eef0}.hj h4{margin:0 0 8px;color:#e8c76a;font-size:15px}.hj label{display:block;font-size:12px;color:#e8c76a;margin:6px 2px 3px;font-weight:700}.hj select,.hj input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:rgba(8,16,22,.9);color:#fff;font:inherit;font-size:14px}.hj .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hj .warn{background:rgba(200,120,30,.16);border:1px solid rgba(240,160,60,.5);border-radius:12px;padding:10px;font-size:12.5px;line-height:1.85;color:#ffe2b8}.hj .kv{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px}.hj .kv b{color:#fff;text-align:left;direction:ltr;unicode-bidi:plaintext}.hj .kv span{color:#b9c6cc}.hj .m{border-top:1px dashed rgba(212,175,55,.3);margin-top:8px;padding-top:8px;overflow-x:clip}.hj .m .t{font-weight:800;font-size:13.5px;color:#fff}.hj .m .sm{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.75;margin-top:3px;text-align:right}.hj .chip{display:inline-block;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700;margin:3px 0}.hj .y{background:rgba(40,160,90,.25);color:#9ff0c0}.hj .o{background:rgba(230,170,40,.25);color:#ffd98a}.hj .n{background:rgba(220,70,70,.25);color:#ffb3b3}.hj .sm{font-size:11.5px;color:#9fb0b8;line-height:1.7}.hj button.b{background:linear-gradient(135deg,#d4af37,#a9801d);color:#1a1200;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer}.hj .two{display:grid;grid-template-columns:1fr;gap:8px}.hj details summary{cursor:pointer;color:#e8c76a;font-weight:700}.hj pre{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.9;margin:6px 0}.hj .st{font-size:15px;font-weight:800;color:#f0d68a}.hj .sres{margin-top:4px}.hj .sres button{display:block;width:100%;text-align:start;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,55,.3);border-radius:10px;padding:9px 11px;margin:4px 0;color:#fff;font:inherit;font-size:13.5px;cursor:pointer}.hj .sres button b{color:#f3d27a}.hj .sres .sm{padding:2px}.hj .curcity{background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.35);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13.5px;color:#ffe9a8}.hj .curcity b{color:#fff}.hj .vlab{font-size:12.5px;color:#e8c76a;font-weight:700;margin-bottom:6px}.hj .vbig{font-size:19px;font-weight:800;padding:11px 8px;border-radius:14px;text-align:center;margin:4px 0 6px}.hj .vbig.y{background:rgba(40,160,90,.28);color:#9ff0c0;border:1px solid rgba(40,160,90,.55)}.hj .vbig.o{background:rgba(230,170,40,.24);color:#ffd98a;border:1px solid rgba(230,170,40,.5)}.hj .vbig.n{background:rgba(220,70,70,.24);color:#ffb3b3;border:1px solid rgba(220,70,70,.5)}.hj .vsub{text-align:center;font-size:12.5px;color:#b9c6cc;margin:0 0 8px;line-height:1.8}.hj details.dsec{border:1px solid rgba(212,175,55,.25);border-radius:12px;margin:8px 0;background:rgba(0,0,0,.18)}.hj details.dsec>summary{padding:11px 12px;font-size:13.5px;font-weight:800;color:#e8c76a}.hj details.dsec>.db{padding:0 6px 10px}.hj .calnav{display:flex;align-items:center;gap:8px;margin:6px 0}.hj .calnav button{flex:0 0 auto;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.12);color:#f3d27a;border-radius:10px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer;font-size:15px}.hj .calnav .t{flex:1;text-align:center;font-weight:800;font-size:15px;color:#fff}.hj .cseg{display:flex;gap:6px;margin:2px 0 8px}.hj .cseg button{flex:1;border:1px solid rgba(212,175,55,.35);background:transparent;color:#d8e0f5;border-radius:20px;padding:8px;font:inherit;font-weight:700;cursor:pointer}.hj .cseg button.on{background:linear-gradient(135deg,#f3d27a,#b98a1f);color:#1b1300;border-color:transparent}.hj table.cal{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}.hj table.cal th{font-size:10.5px;color:#e8c76a;padding:4px 0;font-weight:700}.hj table.cal td{position:relative;overflow:hidden;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:5px 1px;text-align:center;vertical-align:top;cursor:pointer}.hj table.cal td.off{opacity:.3;cursor:default;background:transparent}.hj table.cal td .g{display:block;font-size:14px;font-weight:800;color:#fff;line-height:1.3}.hj table.cal td .h{display:block;font-size:9px;color:#b9c6cc;line-height:1.4}.hj table.cal td.today{border-color:#f3d27a;box-shadow:0 0 0 1px #f3d27a inset}.hj table.cal td.h1 .h{color:#ffd98a;font-weight:800}.hj table.cal td.occ .h{color:#ffe9a8}.hj table.cal td.occ::after{content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#f3d27a}.hj table.cal td:active{background:rgba(243,210,122,.18)}.hj .occl{font-size:11.5px;color:#ffd98a;margin-top:8px;line-height:1.9}</style>';
-function cityHtml(){return '<div class="hj" id="hjPickI"><div class="card"><h4>1) المكان: الدولة والمدينة</h4><label>الدولة</label><select id="hjCo"></select><label>المدينة</label><select id="hjCi"></select><div style="display:none"><input id="hjCs" type="text" autocomplete="off"><div class="sres" id="hjSres"></div><div class="curcity" id="hjCur"></div></div><div id="hjTzBadge" style="margin-top:8px;padding:8px 12px;border-radius:12px;background:#1c2c6e;border:1px solid #d4af37;color:#f3d27a;font-weight:700;font-size:15px"></div><div class="sm" id="hjCinfo" style="margin-top:6px"></div><label>توقيت العرض (الساعة المستعملة)</label><select id="hjTz"></select><div class="sm" id="hjTzInfo" style="margin-top:4px;line-height:1.8"></div><details style="margin-top:8px"><summary class="sm" style="cursor:pointer;color:#f3d27a">النموذج المعتمد لبداية الشهر (متقدم)</summary><select id="hjMo"></select></details></div><div class="warn"><b>حساب فلكي وليس إعلانًا رسميًا.</b> في المغرب يُحدَّد بدء الأشهر بالرؤية الشرعية الرسمية بإشراف وزارة الأوقاف والشؤون الإسلامية، ولا تُغني هذه الحسابات عن إعلانها. الأرقام تقدير نظري ضمن دقة النموذج المذكورة في قسم «الدقة والمصادر».</div></div>';}
+function cityHtml(){return '<div class="hj" id="hjPickI"><div class="card"><h4>1) المكان: الدولة والمدينة</h4><label>الدولة</label><select id="hjCo"></select><label>المدينة</label><select id="hjCi"></select><div style="display:none"><input id="hjCs" type="text" autocomplete="off"><div class="sres" id="hjSres"></div><div class="curcity" id="hjCur"></div></div><div id="hjTzBadge" style="margin-top:8px;padding:8px 12px;border-radius:12px;background:#1c2c6e;border:1px solid #d4af37;color:#f3d27a;font-weight:700;font-size:15px"></div><div class="sm" id="hjCinfo" style="margin-top:6px"></div><label>توقيت العرض (الساعة المستعملة)</label><select id="hjTz"></select><div class="sm" id="hjTzInfo" style="margin-top:4px;line-height:1.8"></div><details style="margin-top:8px"><summary class="sm" style="cursor:pointer;color:#f3d27a">النموذج المعتمد لبداية الشهر (متقدم)</summary><select id="hjMo"></select></details></div></div>';}
 // ---- «الإثبات الرياضي»: physics + mathematics derivations with the live values plugged in ----
 function pfCtx(e){
   var lat=CITY.lat,lon=CITY.lon,s=HJ.sunAlt(e.jdS,lat,lon),m=HJ.moonTopo(e.jdS,lat,lon);
@@ -1084,16 +1084,30 @@ window.hjSunOpen=function(){suFill();suRender();};
 /* v5.8: الكرة الأرضية: صور أقمار صناعية (NASA Blue Marble) + حدود الدول + خطوط الشفق، WebGL مع بديل خريطة مسطحة 2D */
 var GL={live:true,t:0,gz:1,lat0:20,lon0:0,rot:true,vel:0,drag:null,mode:'globe',dirty:1,gl:null,tex:null,ov:null,sel:null,fm:{cx:10,cy:25,z:1},err:'',ready:false,glOK:false};
 function glNow(){return GL.live?Date.now():GL.t;}
+var _sunC={k:0,v:null},_moonC={k:0,v:null};
+function glSunC(){var k=Math.floor(glNow()/1000);if(_sunC.k!==k||!_sunC.v){_sunC.k=k;_sunC.v=glSun(k*1000);}return _sunC.v;}
+function glMoonC(){var k=Math.floor(glNow()/1000);if(_moonC.k!==k||!_moonC.v){_moonC.k=k;_moonC.v=glMoon(k*1000);}return _moonC.v;}
 var TW=[[-0.8333,'حافة الشمس','#fff27a','#ff9e3d'],[-6,'شفق مدني','#6dffb0','#ff4f7b'],[-12,'شفق بحري','#3fe0ff','#c06bff'],[-18,'شفق فلكي','#5b8cff','#ffffff']];
 function glSun(ms){var jd=jdOfMs(ms),s=HJ.sunAlt(jd,0,0);var lon=((s.ra-HJ.gmst(jd))%360+540)%360-180;return {dec:s.dec,lon:lon};}
 function glEvt(lat,lon,tEst){var f=function(t){return HJ.sunAlt(jdOfMs(t),lat,lon).alt+.8333;},lo=tEst-6e6,hi=tEst+6e6,fl=f(lo),fh=f(hi);if((fl<0)===(fh<0))return tEst;for(var i=0;i<30;i++){var mid=(lo+hi)/2,fm=f(mid);if((fm<0)===(fl<0)){lo=mid;fl=fm;}else hi=mid;}return Math.round((lo+hi)/2);}
 function glHex(c,a){var n=parseInt(c.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
 /* ---- بيانات: صور + حدود ---- */
+function glFetchEarth(cb){
+  if(window.EARTH){cb();return;}
+  if(GL.fetching){GL.fetchQ.push(cb);return;}
+  GL.fetching=1;GL.fetchQ=[cb];
+  var q=function(){var w=GL.fetchQ;GL.fetchQ=[];GL.fetching=0;w.forEach(function(f){try{f();}catch(e){}});};
+  var sc=document.createElement('script');sc.src='hijri/earth.js';sc.async=true;
+  sc.onload=q;sc.onerror=function(){GL.err='تعذّر تحميل صور الأقمار الصناعية.';q();};
+  document.head.appendChild(sc);
+}
 function glLoad(cb){
-  if(GL.ready){cb();return;}
-  if(!window.EARTH){GL.err='ملف الصور غير موجود (hijri/earth.js).';cb();return;}
+  if(GL.full){cb();return;}
+  if(!window.EARTH){glFetchEarth(function(){if(window.EARTH){glLoad(cb);}else{cb();}});return;}
   var T={},n=0,bad=false;
-  function done(){if(++n<2)return;if(bad){GL.err='تعذّر تحميل صور الأقمار الصناعية.';cb();return;}GL.tex=T;glBuildOverlay();GL.ready=true;cb();}
+  function done(){if(++n<2)return;if(bad){GL.err='تعذّر تحميل صور الأقمار الصناعية.';cb();return;}GL.tex=T;glBuildOverlay();GL.ready=true;GL.full=1;
+    if(GL.gl&&GL.glOK){try{glUpTex();glDrawGlobe();GL.dirty=1;window.__glFullAt=performance.now();}catch(e){}}
+    cb();}
   ['day','night'].forEach(function(k){var im=new Image();im.onload=function(){T[k]=im;done();};im.onerror=function(){bad=true;done();};im.src=EARTH[k];});
 }
 function glBuildOverlay(){
@@ -1113,7 +1127,7 @@ function glRank(){
 }
 /* ---- شفق: منحنيات (خط طول، خط عرض) تحليلية ---- */
 function glCurves(){
-  var S=glSun(glNow()),Rd=Math.PI/180,A=Math.sin(S.dec*Rd),cd=Math.cos(S.dec*Rd),out=[];
+  var S=glSunC(),Rd=Math.PI/180,A=Math.sin(S.dec*Rd),cd=Math.cos(S.dec*Rd),out=[];
   TW.forEach(function(L,li){var s=Math.sin(L[0]*Rd);
     for(var br=0;br<2;br++){var cur=null,last=null;
       for(var dl=-180;dl<=180;dl+=1){
@@ -1143,7 +1157,7 @@ function glInfo(f){
 }
 /* نقر على خط الشفق: يحدد الجانب من إشارة زاوية الساعة H (سالبة = قبل الظهر = جهة الشروق) */
 function glLineTap(lat,lon,tol){
-  var S=glSun(glNow()),Rd=Math.PI/180,H=((lon-S.lon+540)%360)-180,h=Math.asin(Math.max(-1,Math.min(1,Math.sin(lat*Rd)*Math.sin(S.dec*Rd)+Math.cos(lat*Rd)*Math.cos(S.dec*Rd)*Math.cos(H*Rd))))/Rd,best=null;
+  var S=glSunC(),Rd=Math.PI/180,H=((lon-S.lon+540)%360)-180,h=Math.asin(Math.max(-1,Math.min(1,Math.sin(lat*Rd)*Math.sin(S.dec*Rd)+Math.cos(lat*Rd)*Math.cos(S.dec*Rd)*Math.cos(H*Rd))))/Rd,best=null;
   TW.forEach(function(L){var d=Math.abs(h-L[0]);if(d<tol&&(!best||d<best.d))best={d:d,L:L};});
   if(!best)return false;
   var morning=H<0,L=best.L,col=morning?L[2]:L[3];
@@ -1208,14 +1222,20 @@ function glSetupGL(cv){
   var vs=sh(gl.VERTEX_SHADER,GL_VS),fs=sh(gl.FRAGMENT_SHADER,GL_FS);if(!vs||!fs)return false;
   var pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){GL.err='فشل ربط الرسم.';return false;}
   gl.useProgram(pr);var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);var loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  function tx(i,src,name){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.uniform1i(gl.getUniformLocation(pr,name),i);}
-  try{tx(0,GL.tex.day,'tDay');tx(1,GL.tex.night,'tNight');tx(2,GL.ov,'tOv');}catch(e){GL.err='فشل رفع الصور إلى الرسم.';return false;}
+  GL.tx=GL.tx||[];
+  function tx(i,src,name){var t=GL.tx[i]||gl.createTexture();GL.tx[i]=t;gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.uniform1i(gl.getUniformLocation(pr,name),i);}
+  try{tx(0,GL.tex.day,'tDay');tx(1,GL.tex.night,'tNight');tx(2,GL.ov||glBlank(),'tOv');}catch(e){GL.err='فشل رفع الصور إلى الرسم.';return false;}
   GL.gl=gl;GL.pr=pr;GL.u={res:gl.getUniformLocation(pr,'res'),R:gl.getUniformLocation(pr,'R'),view:gl.getUniformLocation(pr,'view'),sun:gl.getUniformLocation(pr,'sun'),sunS:gl.getUniformLocation(pr,'sunS')};
   return true;
 }
+function glUpTex(){
+  var gl=GL.gl;if(!gl||!GL.tex||!GL.tx)return;
+  function up(i,src){if(!GL.tx[i])return;gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,GL.tx[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);}
+  try{up(0,GL.tex.day);up(1,GL.tex.night);up(2,GL.ov||glBlank());}catch(e){}
+}
 function glDrawGlobe(){
   var cv=GL.cvG,gl=GL.gl;if(!cv||!gl)return false;
-  var Rd=Math.PI/180,W=cv.width,H=cv.height,R=W/2*0.93*GL.gz,S=glSun(glNow());
+  var Rd=Math.PI/180,W=cv.width,H=cv.height,R=W/2*0.93*GL.gz,S=glSunC();
   gl.viewport(0,0,W,H);gl.uniform2f(GL.u.res,W,H);gl.uniform1f(GL.u.R,R);gl.uniform2f(GL.u.view,GL.lon0*Rd,GL.lat0*Rd);gl.uniform2f(GL.u.sun,S.dec*Rd,S.lon*Rd);
   var dl=(S.lon-GL.lon0)*Rd,p0=GL.lat0*Rd,sd=Math.sin(S.dec*Rd),cd=Math.cos(S.dec*Rd);gl.uniform2f(GL.u.sunS,cd*Math.sin(dl),Math.cos(p0)*sd-Math.sin(p0)*cd*Math.cos(dl));
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
@@ -1228,18 +1248,18 @@ function glGlobeOverlay(){
   var oc=GL.cvO;if(!oc)return;var W=oc.width,H=oc.height,x=oc.getContext('2d'),Rd=Math.PI/180,R=W/2*0.93*GL.gz,cx=W/2,cy=H/2,p0=GL.lat0*Rd,dp=W/400;
   x.clearRect(0,0,W,H);
   function proj(lat,lon){var p=lat*Rd,l=(lon-GL.lon0)*Rd,z=Math.sin(p0)*Math.sin(p)+Math.cos(p0)*Math.cos(p)*Math.cos(l);return {z:z,x:cx+R*Math.cos(p)*Math.sin(l),y:cy-R*(Math.cos(p0)*Math.sin(p)-Math.sin(p0)*Math.cos(p)*Math.cos(l))};}
-  var S=glSun(glNow());
+  var S=glSunC();
   x.font='700 '+Math.round(11*dp)+'px "Noto Naskh Arabic",sans-serif';x.textAlign='center';x.lineJoin='round';
-  var rk=glRank(),n=Math.min(rk.length,38),used=[];
+  var rk=glRank(),n=(GL.drag||Math.abs(GL.vel)>0.0004)?0:Math.min(rk.length,38),used=[];
   for(var i=0;i<n;i++){var f=rk[i],q=proj(f.y,f.x);if(q.z<0.3)continue;var w=x.measureText(f.a).width+4,hh=14*dp,ok=true;for(var j=0;j<used.length;j++){var u=used[j];if(Math.abs(q.x-u[0])<(w+u[2])/2&&Math.abs(q.y-u[1])<hh){ok=false;break;}}if(!ok)continue;used.push([q.x,q.y,w]);x.globalAlpha=Math.min(1,(q.z-0.3)*3);x.strokeStyle='rgba(0,0,20,.9)';x.lineWidth=3*dp;x.strokeText(f.a,q.x,q.y);x.fillStyle='#fff';x.fillText(f.a,q.x,q.y);}
   x.globalAlpha=1;
   function mark(lat,lon,col,big,lab){var q=proj(lat,lon);if(q.z<0)return;if(big){var g=x.createRadialGradient(q.x,q.y,0,q.x,q.y,22*dp);g.addColorStop(0,'rgba(255,230,120,.95)');g.addColorStop(1,'rgba(255,200,60,0)');x.fillStyle=g;x.beginPath();x.arc(q.x,q.y,22*dp,0,6.3);x.fill();}x.beginPath();x.arc(q.x,q.y,(big?6:5)*dp,0,6.3);x.fillStyle=col;x.fill();x.strokeStyle='#000';x.lineWidth=1.5*dp;x.stroke();}
-  mark(S.dec,S.lon,'#ffd84a',true);var MM=glMoon(glNow()),qm=proj(MM.lat,MM.lon);if(qm.z>0)glMoonDot(x,qm.x,qm.y,dp);if(CITY)mark(CITY.lat,CITY.lon,'#ff4d6d',false);
+  mark(S.dec,S.lon,'#ffd84a',true);var MM=glMoonC(),qm=proj(MM.lat,MM.lon);if(qm.z>0)glMoonDot(x,qm.x,qm.y,dp);if(CITY)mark(CITY.lat,CITY.lon,'#ff4d6d',false);
   if(GL.sel){var q=proj(GL.sel.lat,GL.sel.lon);if(q.z>0){x.beginPath();x.arc(q.x,q.y,9*dp,0,6.3);x.strokeStyle='#fff';x.lineWidth=2*dp;x.stroke();}}
 }
 /* ---- خريطة مسطحة 2D (بديل مضمون) ---- */
 function glShade(){
-  var S=glSun(glNow()),k=GL.shadeT;if(k&&Date.now()-k<15000&&GL.shade)return;GL.shadeT=Date.now();
+  var S=glSunC(),k=GL.shadeT;if(k&&Date.now()-k<15000&&GL.shade)return;GL.shadeT=Date.now();
   var w=360,h=180,c=GL.shade||document.createElement('canvas'),Rd=Math.PI/180;c.width=w;c.height=h;var x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data,sd=Math.sin(S.dec*Rd),cd=Math.cos(S.dec*Rd);
   var m=GL.shadeN||document.createElement('canvas');m.width=w;m.height=h;var xn=m.getContext('2d'),imn=xn.createImageData(w,h),dn=imn.data;
   var K=[[-90,.11],[-18,.14],[-12,.21],[-6,.32],[-.8333,.46],[6,.7],[20,.93],[45,1],[90,1.06]];
@@ -1282,8 +1302,8 @@ function glDrawFlat(){
   x.font='700 '+Math.round((10.5+Math.min(z,3)*.8)*dp)+'px "Noto Naskh Arabic",sans-serif';x.textAlign='center';x.lineJoin='round';
   for(var i=0;i<Math.min(n,rk.length);i++){var f=rk[i],X=px(f.x),Y=(F.cy-f.y)/(180/z)*H+H/2;if(X<0||X>W||Y<0||Y>H)continue;var w=x.measureText(f.a).width+4,hh=13*dp,ok=true;for(var j=0;j<used.length;j++){var u=used[j];if(Math.abs(X-u[0])<(w+u[2])/2&&Math.abs(Y-u[1])<hh){ok=false;break;}}if(!ok)continue;used.push([X,Y,w]);x.strokeStyle='rgba(0,0,20,.92)';x.lineWidth=3.2*dp;x.strokeText(f.a,X,Y);x.fillStyle='#fff';x.fillText(f.a,X,Y);}
   /* الشمس والمدينة */
-  var S=glSun(glNow());function dot(lat,lon,col,big){var X=px(lon),Y=(F.cy-lat)/(180/z)*H+H/2;if(X<-10||X>W+10||Y<-10||Y>H+10)return;if(big){var g=x.createRadialGradient(X,Y,0,X,Y,20*dp);g.addColorStop(0,'rgba(255,230,120,.95)');g.addColorStop(1,'rgba(255,200,60,0)');x.fillStyle=g;x.beginPath();x.arc(X,Y,20*dp,0,6.3);x.fill();}x.beginPath();x.arc(X,Y,(big?6:5)*dp,0,6.3);x.fillStyle=col;x.fill();x.strokeStyle='#000';x.lineWidth=1.5*dp;x.stroke();}
-  dot(S.dec,S.lon,'#ffd84a',true);(function(){var MM=glMoon(glNow()),X=px(MM.lon),Y=(F.cy-MM.lat)/(180/z)*H+H/2;if(X>-20&&X<W+20&&Y>-20&&Y<H+20)glMoonDot(x,X,Y,dp);})();if(CITY)dot(CITY.lat,CITY.lon,'#ff4d6d',false);
+  var S=glSunC();function dot(lat,lon,col,big){var X=px(lon),Y=(F.cy-lat)/(180/z)*H+H/2;if(X<-10||X>W+10||Y<-10||Y>H+10)return;if(big){var g=x.createRadialGradient(X,Y,0,X,Y,20*dp);g.addColorStop(0,'rgba(255,230,120,.95)');g.addColorStop(1,'rgba(255,200,60,0)');x.fillStyle=g;x.beginPath();x.arc(X,Y,20*dp,0,6.3);x.fill();}x.beginPath();x.arc(X,Y,(big?6:5)*dp,0,6.3);x.fillStyle=col;x.fill();x.strokeStyle='#000';x.lineWidth=1.5*dp;x.stroke();}
+  dot(S.dec,S.lon,'#ffd84a',true);(function(){var MM=glMoonC(),X=px(MM.lon),Y=(F.cy-MM.lat)/(180/z)*H+H/2;if(X>-20&&X<W+20&&Y>-20&&Y<H+20)glMoonDot(x,X,Y,dp);})();if(CITY)dot(CITY.lat,CITY.lon,'#ff4d6d',false);
   if(GL.sel){var X=px(GL.sel.lon),Y=(F.cy-GL.sel.lat)/(180/z)*H+H/2;x.beginPath();x.arc(X,Y,9*dp,0,6.3);x.strokeStyle='#fff';x.lineWidth=2*dp;x.stroke();}
   return true;
 }
@@ -1307,7 +1327,7 @@ function glHtml(){
   +'<div id="hjGlLists"></div>'
   +'<details class="dsec"><summary>كيف تُحسب القوائم والقمر وما حدودها؟</summary><div class="db"><div class="sm" style="line-height:1.9">لكل دولة عاصمة واحدة بإحداثياتها (بيانات Natural Earth) ومنطقتها الزمنية. نحسب عندها ارتفاع الشمس: h = arcsin(sin φ · sin δ + cos φ · cos δ · cos H). وقت الشروق والغروب يُحلّ عدديًا عند ارتفاع −0.8333° (انكسار الجو ونصف قطر الشمس)، والمدة المعروضة = الفرق بين ذلك الوقت واللحظة المعروضة، مقرّبًا إلى الدقيقة.<br>القمر: نقطة سمت القمر = (δ، α − GAST) من نظرية ELP/MPP02 (راجع المنهج والدقة).<br><b>حدود:</b> الدول القطبية في نهار أو ليل متواصل لا تظهر. الوقت من ساعة جهازك في الوضع المباشر. الحساب هندسي بلا تضاريس ولا غيوم.</div></div></details></div>';
 }
-function glTerm(){var S=glSun(glNow()),c=CITY?CITY.lon:0,a1=S.lon+90,a2=S.lon-90,d=function(x,y){return Math.abs(((x-y+540)%360)-180);};GL.lon0=((d(a1,c)<d(a2,c)?a1:a2)+540)%360-180;GL.lat0=25;}
+function glTerm(){var S=glSunC(),c=CITY?CITY.lon:0,a1=S.lon+90,a2=S.lon-90,d=function(x,y){return Math.abs(((x-y+540)%360)-180);};GL.lon0=((d(a1,c)<d(a2,c)?a1:a2)+540)%360-180;GL.lat0=25;}
 function glMsg(t){var e=$('hjGlMsg');if(!e)return;if(t){e.style.display='block';e.innerHTML=t;}else e.style.display='none';}
 function glSetMode(m){
   GL.mode=m;GL.dirty=1;
@@ -1315,18 +1335,55 @@ function glSetMode(m){
   g.style.display=m==='globe'?'block':'none';o.style.display=m==='globe'?'block':'none';f.style.display=m==='flat'?'block':'none';zm.style.display='flex';
   var a=$('hjGlBg'),b=$('hjGlBf');if(a)a.style.background=m==='globe'?'#d4af3755':'';if(b)b.style.background=m==='flat'?'#d4af3755':'';
 }
+function glBlank(){if(!GL.blank){var c=document.createElement('canvas');c.width=1;c.height=1;GL.blank=c;}return GL.blank;}
+/* تحميل النسخة المصغّرة (512x256) المدمجة في التطبيق: تُجهَّز الكرة مسبقًا فتَظهر فورًا عند فتح القسم */
+function glLowReady(cb){
+  if(GL.ready){cb();return;}
+  if(!window.EARTH_LO){cb();return;}
+  var T={},n=0;
+  function lo(){if(++n<2)return;GL.tex=T;GL.ready=1;cb();}
+  ['day','night'].forEach(function(k){var im=new Image();im.onload=function(){T[k]=im;lo();};im.onerror=function(){lo();};im.src=EARTH_LO[k];});
+}
+function glPaint(){
+  if(!GL.ready){glSetMode('flat');glMsg('تعذّر رسم الخريطة: '+GL.err);return;}
+  glMsg('');
+  var ok=false;try{ok=glSetupGL(GL.cvG);}catch(e){GL.err='خطأ في الرسم ثلاثي الأبعاد.';}
+  if(ok){try{ok=glDrawGlobe();}catch(e){ok=false;GL.err='خطأ أثناء رسم الكرة.';}}
+  if(!ok){GL.glOK=false;glSetMode('flat');var bg=$('hjGlBg');if(bg)bg.style.display='none';glMsg('الكرة ثلاثية الأبعاد غير متاحة على هذا الجهاز ('+GL.err+'). تظهر الخريطة المسطحة بدلًا منها.');setTimeout(function(){glMsg('');},9000);}
+  else GL.glOK=true;
+  if(!GL.bound){glBind();glBindT();GL.bound=1;}
+  glTerm();GL.rot=GL.glOK;GL.dirty=1;
+  window.__glPrevAt=performance.now();
+  setTimeout(function(){if(GL.ready&&!GL.ov){glBuildOverlay();if(GL.gl&&GL.glOK){try{glUpTex();glDrawGlobe();}catch(e){}}}},80);
+  glLoad(function(){});
+}
+/* تسخين مسبق: نجهّز سياق الرسم والصور المصغّرة قبل أن يفتح المستخدم القسم */
+function glWarm(){
+  if(GL.started||GL.warmed||!GL.cvG)return;GL.warmed=1;
+  glLowReady(function(){
+    if(!GL.ready||GL.glOK)return;
+    var ok=false;try{ok=glSetupGL(GL.cvG);}catch(e){GL.err='خطأ في الرسم ثلاثي الأبعاد.';}
+    if(ok){try{ok=glDrawGlobe();}catch(e){ok=false;}}
+    GL.glOK=!!ok;GL.warmAt=performance.now();
+    if(ok)glLoad(function(){});
+  });
+}
 function glStart(){
   if(GL.started)return;GL.started=1;
   GL.cvG=$('hjGlCvG');GL.cvO=$('hjGlCvO');GL.cvF=$('hjGlCvF');if(!GL.cvG)return;
-  glSetMode('globe');glMsg('جارٍ تحميل صور الأقمار الصناعية…');
-  glLoad(function(){
-    if(!GL.ready){glSetMode('flat');glMsg('تعذّر رسم الخريطة: '+GL.err);return;}
+  glSetMode('globe');
+  if(GL.glOK&&GL.ready&&GL.gl){
     glMsg('');
-    var ok=false;try{ok=glSetupGL(GL.cvG);}catch(e){GL.err='خطأ في الرسم ثلاثي الأبعاد.';}
-    if(ok){try{ok=glDrawGlobe();}catch(e){ok=false;GL.err='خطأ أثناء رسم الكرة.';}}
-    if(!ok){GL.glOK=false;glSetMode('flat');var bg=$('hjGlBg');if(bg)bg.style.display='none';glMsg('الكرة ثلاثية الأبعاد غير متاحة على هذا الجهاز ('+GL.err+'). تظهر الخريطة المسطحة بدلًا منها.');setTimeout(function(){glMsg('');},9000);}
-    else GL.glOK=true;
-    glBind();glBindT();glTerm();GL.rot=GL.glOK;GL.dirty=1;
+    if(!GL.bound){glBind();glBindT();GL.bound=1;}
+    glTerm();GL.rot=true;GL.dirty=1;glDrawGlobe();
+    window.__glPrevAt=performance.now();
+    glLoad(function(){});
+    return;
+  }
+  glMsg('جارٍ تحميل صور الأقمار الصناعية…');
+  glLowReady(function(){
+    if(!GL.ready){glSetMode('flat');glMsg('تعذّر رسم الخريطة: '+GL.err);return;}
+    glPaint();
   });
 }
 function glBind(){
@@ -1348,7 +1405,7 @@ function glBind(){
   cf.addEventListener('wheel',function(e){e.preventDefault();GL.fm.z=Math.max(1,Math.min(8,GL.fm.z*(e.deltaY<0?1.2:1/1.2)));GL.dirty=1;},{passive:false});
   document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.glb');if(!b)return;var g=b.dataset.g;GL.vel=0;
     if(g==='mg'&&GL.glOK){glSetMode('globe');}else if(g==='mf'){glSetMode('flat');}
-    else if(g==='moon'){var MM=glMoon(glNow());GL.lon0=MM.lon;GL.lat0=MM.lat;GL.rot=false;GL.fm.cx=MM.lon;GL.fm.cy=MM.lat;}else if(g==='sun'){var S=glSun(glNow());GL.lon0=S.lon;GL.lat0=S.dec;GL.rot=false;}else if(g==='me'&&CITY){GL.lon0=CITY.lon;GL.lat0=CITY.lat;GL.rot=false;GL.fm.cx=CITY.lon;GL.fm.cy=CITY.lat;}else if(g==='term'){glTerm();GL.rot=false;}else if(g==='rot'){GL.rot=!GL.rot;}
+    else if(g==='moon'){var MM=glMoonC();GL.lon0=MM.lon;GL.lat0=MM.lat;GL.rot=false;GL.fm.cx=MM.lon;GL.fm.cy=MM.lat;}else if(g==='sun'){var S=glSunC();GL.lon0=S.lon;GL.lat0=S.dec;GL.rot=false;}else if(g==='me'&&CITY){GL.lon0=CITY.lon;GL.lat0=CITY.lat;GL.rot=false;GL.fm.cx=CITY.lon;GL.fm.cy=CITY.lat;}else if(g==='term'){glTerm();GL.rot=false;}else if(g==='rot'){GL.rot=!GL.rot;}
     else if(g==='zi'){if(GL.mode==='globe')GL.gz=Math.min(5,GL.gz*1.4);else GL.fm.z=Math.min(8,GL.fm.z*1.5);}else if(g==='zo'){if(GL.mode==='globe')GL.gz=Math.max(1,GL.gz/1.4);else GL.fm.z=Math.max(1,GL.fm.z/1.5);}else if(g==='zr'){GL.gz=1;GL.fm={cx:10,cy:25,z:1};}
     GL.dirty=1;});
 }
@@ -1359,7 +1416,7 @@ function glBindT(){
   var di=$('hjGlTD'),ti=$('hjGlTT');if(di){di.addEventListener('change',fromInputs);di.addEventListener('input',fromInputs);}if(ti){ti.addEventListener('change',fromInputs);ti.addEventListener('input',fromInputs);}}
 var glLast=0;
 function glFrame(ts){requestAnimationFrame(glFrame);var e=document.getElementById('hjGlobe');if(!e||e.style.display==='none'||document.hidden)return;glStart();if(!GL.ready)return;
-  var dt=ts-glLast;if(dt<33)return;glLast=ts;if(dt>200)dt=33;
+  var dt=ts-glLast;if(dt<33&&!GL.drag)return;glLast=ts;if(dt>200)dt=33;
   var moving=false;
   if(GL.mode==='globe'){
     if(GL.rot&&!GL.drag){GL.lon0+=dt*0.004;moving=true;}
@@ -1375,6 +1432,7 @@ function glSlow(){var e=document.getElementById('hjGlobe');if(!e||e.style.displa
 setInterval(glSlow,15000);requestAnimationFrame(glFrame);
 window.__gl={GL:GL,curves:glCurves,tap:glLineTap,sun:glSun,flat:function(){return glDrawFlat();},globe:function(){return glDrawGlobe();}};
 window.hjGlobeOpen=function(){GL.dirty=1;glList();};
+try{setTimeout(function(){if(!GL.cvG)GL.cvG=document.getElementById('hjGlCvG');if(!GL.cvO)GL.cvO=document.getElementById('hjGlCvO');if(!GL.cvF)GL.cvF=document.getElementById('hjGlCvF');glWarm();},2000);}catch(e){}
 window.WINGAPI={getDB:function(){return DB;},getCity:function(){return CITY;},getModel:function(){return MODEL;},prayCalc:prayCalc,PM:PM,pmDefault:pmDefault,startOfHijri:startOfHijri,g2h:g2h,fD:fD,fT:fT,tzOff:tzOff,offLabel:offLabel,fromDn:fromDn,dn:dn,localDn:localDn,MN:MN,modelById:modelById,searchCities:searchCities,coName:coName,normAr:normAr,setCity:setCity,rnd:rnd,msOfJD:msOfJD,jdOfMs:jdOfMs,GL_VS:GL_VS,GL_FS:GL_FS};
 
 
