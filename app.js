@@ -1242,7 +1242,7 @@ function glDrawGlobe(){
   if(gl.getError()!==0&&!GL.errOnce){GL.errOnce=1;}
   /* التحقق أن الرسم ليس فارغًا */
   if(!GL.checked){GL.checked=1;var px=new Uint8Array(4);gl.readPixels(Math.floor(W/2),Math.floor(H/2),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(px[0]+px[1]+px[2]===0){GL.err='الرسم ثلاثي الأبعاد أعطى صورة فارغة.';return false;}}
-  glGlobeOverlay();return true;
+  glGlobeOverlay();try{glDiag();}catch(e){}return true;
 }
 function glGlobeOverlay(){
   var oc=GL.cvO;if(!oc)return;if(GL.drag){return;}var W=oc.width,H=oc.height,x=oc.getContext('2d'),Rd=Math.PI/180,R=W/2*0.93*GL.gz,cx=W/2,cy=H/2,p0=GL.lat0*Rd,dp=W/400;
@@ -1338,7 +1338,7 @@ function glHtml(){
   +'<style>.gtb{border:1px solid rgba(159,180,230,.45);background:transparent;color:#dfe8ff;border-radius:16px;padding:7px 9px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}</style>'
   +'<div class="card" id="hjGlTime" style="padding:12px;border-color:#9fb4e6;margin-top:8px"><b style="color:#dfe8ff;font-size:17px">التحويل الزمني (توقيت UTC)</b><div id="hjGlTS" style="margin:4px 0 6px;font-size:14px"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><input type="date" id="hjGlTD" min="1601-01-01" max="2149-12-31" style="flex:1 1 140px"><input type="time" id="hjGlTT" style="flex:1 1 100px"></div><div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center"><button type="button" class="gtb" data-d="m-1">− شهر ميلادي</button><button type="button" class="gtb" data-d="s-1">− شهر قمري</button><button type="button" class="gtb" data-d="-1440">− يوم</button><button type="button" class="gtb" data-d="-60">− ساعة</button><button type="button" class="gtb" data-d="now" style="background:#d4af3755">الآن (مباشر)</button><button type="button" class="gtb" data-d="60">+ ساعة</button><button type="button" class="gtb" data-d="1440">+ يوم</button><button type="button" class="gtb" data-d="s1">+ شهر قمري</button><button type="button" class="gtb" data-d="m1">+ شهر ميلادي</button></div><div class="sm" style="margin-top:6px;font-size:12px;color:#8c99bd;line-height:1.8">يتحرك بالكرة: الشمس والقمر وخط الشفق والقوائم، لأي لحظة بين 1601 و2149 م. الشهر القمري = 29.53059 يومًا (الشهر الاقتراني) وهو أنسب لمتابعة الأطوار.</div></div>'
   +'<div id="hjGlZoom" style="display:none;gap:6px;justify-content:center;margin:6px 0"><button type="button" class="glb" data-g="zi">تكبير +</button><button type="button" class="glb" data-g="zo">تصغير −</button><button type="button" class="glb" data-g="rot" id="hjGlBrot">تدوير تلقائي: متوقف</button></div>'
-  +'<div class="sm" id="hjGlNow" style="text-align:center"></div>'
+  +'<div class="sm" id="hjGlNow" style="text-align:center"></div><div id="hjGlDiag" style="text-align:center;font-size:10px;color:#7d8bb0;line-height:1.8;margin-top:4px;direction:ltr"></div>'
   +'<div class="sm" style="text-align:center;margin-top:2px;font-size:12px;color:#f3d27a">المس دولة لترى شروقها وغروبها اليوم، أو المس أي خط لتعرف هل هو خط شروق أم غروب. اسحب لتدوير الخريطة، واستعمل التكبير والتصغير (أو اقرص بإصبعين).</div>'
   +'<div id="hjGlInfo"></div>'
   +'<div style="background:#0b1438;border:1px solid #ffffff22;border-radius:12px;padding:8px 10px;margin-top:8px"><b class="sm" style="color:#f3d27a">دليل الخطوط</b> <span class="sm">(متصل = جهة الشروق، متقطع = جهة الغروب)</span>'+chips+'<div class="sm" style="line-height:1.9;margin-top:4px"><span style="color:#ffd84a">●</span> الشمس فوق هذه النقطة تمامًا · <span style="color:#ff4d6d">●</span> مدينتك المختارة · <span style="color:#fff27a">——</span> حدود الدول</div></div>'
@@ -1379,7 +1379,7 @@ function glPaint(){
   else GL.glOK=true;
   if(!GL.bound){glBind();glBindT();GL.bound=1;}
   glTerm();GL.rot=false;GL.dirty=1;
-  window.__glPrevAt=performance.now();
+  window.__glPrevAt=performance.now();try{glDiag();}catch(e){}
   setTimeout(function(){if(GL.ready&&!GL.ov){glBuildOverlay();if(GL.gl&&GL.glOK){try{glUpTex();glDrawGlobe();}catch(e){}}}},80);
   glLoad(function(){});
 }
@@ -1412,6 +1412,18 @@ function glStart(){
     glPaint();
   });
 }
+function glDiag(){
+  var e=$('hjGlDiag');if(!e)return;
+  var r='—',v='—';
+  try{
+    var gl=GL.gl;
+    if(gl){var ext=gl.getExtension('WEBGL_debug_renderer_info');if(ext){r=gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)||'—';v=gl.getParameter(ext.UNMASKED_VENDOR_WEBGL)||'—';}}
+    else r='no-webgl';
+  }catch(x){}
+  var ft=GL.fts&&GL.fts.length?GL.fts.slice().sort(function(a,b){return a-b;})[Math.floor(GL.fts.length/2)]:0;
+  var hw=(window.devicePixelRatio||1)>1?'dpr '+window.devicePixelRatio:'dpr 1';
+  e.textContent='GPU: '+r+' · frame '+(ft?ft.toFixed(1):'—')+' ms · '+hw+' · gl '+(GL.glOK?'ok':'off');
+}
 function glBind(){
   var cv=GL.cvG,cf=GL.cvF,tapInfo=null;
   var pts={},pin=null;
@@ -1442,7 +1454,7 @@ function glBindT(){
   var di=$('hjGlTD'),ti=$('hjGlTT');if(di){di.addEventListener('change',fromInputs);di.addEventListener('input',fromInputs);}if(ti){ti.addEventListener('change',fromInputs);ti.addEventListener('input',fromInputs);}}
 var glLast=0;
 function glFrame(ts){requestAnimationFrame(glFrame);var e=document.getElementById('hjGlobe');if(!e||e.style.display==='none'||document.hidden)return;glStart();if(!GL.ready)return;
-  var dt=ts-glLast;if(dt<33&&!GL.drag)return;glLast=ts;if(dt>200)dt=33;
+  var dt=ts-glLast;if(dt<33&&!GL.drag)return;glLast=ts;if(dt>200)dt=33;GL.fts=GL.fts||[];GL.fts.push(dt);if(GL.fts.length>40)GL.fts.shift();
   var moving=false;
   if(GL.mode==='globe'){
     if(GL.rot&&!GL.drag){GL.lon0+=dt*0.004;moving=true;}
