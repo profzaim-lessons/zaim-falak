@@ -1222,7 +1222,7 @@ function frImg(kind,k){
     var victim=null;for(var j=0;j<o.length;j++){if(!keep[o[j]]){victim=o[j];break;}}
     if(victim===null)break;frRelease(victim);
   }
-  var im=new Image();im.decoding='async';im.src=FR_DIR+kind+(k<10?'0':'')+k+'.jpg';GL.fr[key]=im;o.push(key);
+  var im=new Image();im.decoding='async';im.src=FR_DIR+kind+(k<10?'0':'')+k+'.webp';GL.fr[key]=im;o.push(key);
   if(o.length>(GL.frPeak||0))GL.frPeak=o.length;
   return im;
 }
@@ -1259,13 +1259,14 @@ function nightMask(M){
     var py=(j-cy)/R;
     for(var i=0;i<M;i++){
       var px=(i-cx)/R,r2=px*px+py*py,k=(j*M+i)*4;
-      if(r2>1){d[k+3]=0;continue;}
-      var z=Math.sqrt(1-r2);
+      if(r2>1.06){d[k+3]=0;continue;}
+      var cov=Math.max(0,Math.min(1,(1-Math.sqrt(r2))*R+0.5));if(cov<=0){d[k+3]=0;continue;}
+      var z=Math.sqrt(Math.max(0,1-r2));
       var phi=Math.asin(Math.max(-1,Math.min(1,py*Math.cos(p0)+z*Math.sin(p0))));
       var lam=l0+Math.atan2(px,z*Math.cos(p0)-py*Math.sin(p0));
       var h=Math.asin(Math.max(-1,Math.min(1,Math.sin(phi)*sd+Math.cos(phi)*cd*Math.cos(lam-sl))))/Rd;
       var a=h<=-4?1:(h>=2?0:(2-h)/6);
-      d[k]=4;d[k+1]=10;d[k+2]=24;d[k+3]=Math.round(255*a);
+      d[k]=4;d[k+1]=10;d[k+2]=24;d[k+3]=Math.round(255*a*cov);
     }
   }
   x.putImageData(im,0,0);
@@ -1289,18 +1290,18 @@ function glDrawFrame(N){
   glMsg('');
   o.drawImage(dimg,0,0,N,N);
   /* الجانب الليلي: صورة أضواء المدن مقصوصة بقناع الليل + تعتيم */
-  var nm=nightMask(96);
+  var nm=nightMask(N>=1024?192:96);
   var tc=GL.tc||(GL.tc=document.createElement('canvas'));if(tc.width!==N){tc.width=N;tc.height=N;}
   var t=tc.getContext('2d');
   t.globalCompositeOperation='source-over';t.clearRect(0,0,N,N);
   var nimg=frImg('n',k);
   if(!(nimg.complete&&nimg.naturalWidth)){if(!nimg.__w){nimg.__w=1;nimg.onload=function(){GL.dirty=1;};}nimg=frNearest('n',k)||nimg;}
   if(nimg.complete&&nimg.naturalWidth){t.drawImage(nimg,0,0,N,N);}else{t.fillStyle='#000';t.fillRect(0,0,N,N);}
-  t.globalCompositeOperation='destination-in';t.drawImage(nm,0,0,96,96,0,0,N,N);
+  t.globalCompositeOperation='destination-in';t.drawImage(nm,0,0,nm.width,nm.height,0,0,N,N);
   o.globalCompositeOperation='lighter';o.globalAlpha=0.9;o.drawImage(tc,0,0);o.globalAlpha=1;o.globalCompositeOperation='source-over';
   t.globalCompositeOperation='source-over';
   t.clearRect(0,0,N,N);t.fillStyle='#02060f';t.fillRect(0,0,N,N);
-  t.globalCompositeOperation='destination-in';t.drawImage(nm,0,0,96,96,0,0,N,N);
+  t.globalCompositeOperation='destination-in';t.drawImage(nm,0,0,nm.width,nm.height,0,0,N,N);
   t.globalCompositeOperation='source-over';
   o.globalAlpha=0.85;o.drawImage(tc,0,0);o.globalAlpha=1;
   /* خطوط الشفق الأربعة */
