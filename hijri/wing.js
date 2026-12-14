@@ -12,6 +12,11 @@ var API=window.WINGAPI||{};
 function cvF(px){return '700 '+px+'px "Noto Naskh Arabic","Noto Sans Arabic","Droid Arabic Naskh","Geeza Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';}
 function LF(){var a=window.__LF,b=window.L;if(a&&a.map)return a;if(b&&b.map)return b;return a||b||null;}
 function L(s){try{var v=window.I18N&&I18N.tr(s);return (v===null||v===undefined)?s:v;}catch(e){return s;}}
+/* اسم الرسم على الخريطة يتبع لغة الواجهة: عربي في العربية، لاتيني في غيرها */
+function isAR(){try{var s=document.getElementById('falakLang');return !s||!s.value||s.value==='ar';}catch(e){return true;}}
+var CNL=null;
+function cnLat(ar){if(!CNL){CNL={};try{var w=window.WORLD||[];for(var i=0;i<w.length;i++){if(w[i]&&w[i].a&&w[i].e)CNL[w[i].a]=w[i].e;}}catch(e){}}return CNL[ar]||'';}
+function labNm(o){if(!o)return '';if(isAR())return o.name||'';return o.latin||(o.lat!==undefined&&o.lon!==undefined?nf2(o.lat,3)+'° , '+nf2(o.lon,3)+'°':(o.name||''));}
 var DB=null,PL=null,PLST=0;
 function syncDB(){try{DB=API.getDB()||null;}catch(e){DB=null;}}
 var prayCalc=API.prayCalc,PM=API.PM,pmDefault=API.pmDefault,startOfHijri=API.startOfHijri,g2h=API.g2h,
@@ -111,14 +116,15 @@ function nearestIdx(lat,lon,maxKm,needTz,arOnly){
   }
   return best<0?null:{i:best,km:bd,nm:I.nm[best],lat:I.la[best],lon:I.lo[best]};
 }
-function nearestPlace(lat,lon){return nearestIdx(lat,lon,60,false,true)||nearestIdx(lat,lon,60,false,false);}
+function nearestPlace(lat,lon){var t=nearestIdx(lat,lon,60,false,true)||nearestIdx(lat,lon,60,false,false);if(t&&IDX&&IDX.lb)t.lb=IDX.lb[t.i]||'';return t;}
 function tzFor(lat,lon){var t=nearestIdx(lat,lon,600,true);return t?((DB&&DB.tz[IDX.tz[t.i]])||tzFromLon(lon)):tzFromLon(lon);}
 
 /* ---------- الاختيار ---------- */
 function fromCity(){
   var C=API.getCity?API.getCity():null;
   if(!C||C.lat==null)return null;
-  return {kind:'city',cc:C.cc,idx:C.i,name:C.name||'',lat:C.lat,lon:C.lon,tz:C.tz};
+  var lb='';try{var cc=DB.ctry[C.cc][1][C.i];if(cc)lb=cc[0]||'';}catch(e){}
+  return {kind:'city',cc:C.cc,idx:C.i,name:C.name||'',latin:lb,lat:C.lat,lon:C.lon,tz:C.tz};
 }
 function setPlace(p,keepDate){
   W.place=p;
@@ -157,7 +163,7 @@ function pickAt(lat,lon){
   if(near&&km<=0.15){nm=near.nm;sub='النقطة على هذا المكان نفسه';}
   else if(near){nm='مكان قرب '+near.nm;sub='أقرب مكان معروف: '+near.nm+' — '+nf2(km,km<10?1:0)+' كم';}
   else{nm='مكان محدد';sub='لا مكان مسمّى قريب في البيانات';}
-  setPlace({kind:'point',name:nm,lat:lat,lon:lon,tz:tzFor(lat,lon),
+  setPlace({kind:'point',name:nm,latin:(near&&km<=0.15?(near.lb||''):''),lat:lat,lon:lon,tz:tzFor(lat,lon),
             near:near?{name:near.nm,km:km}:null,sub:sub});
 }
 function searchList(q){
@@ -216,7 +222,7 @@ function html(){
   +'<label style="margin-top:8px">ابحث عن مدينة أو قرية أو دوار (بالعربية أو بالحروف اللاتينية)</label>'
   +'<input id="wingQ" type="text" autocomplete="off" placeholder="مثال: تيزي وزو، إدبوشني، Casablanca، Tokyo">'
   +'<div id="wingRes" style="margin-top:6px"></div>'
-  +'<div class="sm" style="margin-top:8px;line-height:1.9;font-size:12.5px">البحث يشمل 34 ألف مدينة في العالم، و52 ألف مكان مغربي (قرية ودوار وحي) بإحداثياتها. والمواقيت تُحسب لإحداثيات النقطة المختارة نفسها لا لمدينة أخرى. اختيار المكان هنا مستقل عن المدينة المختارة في قسم التقويم.</div></div>'
+  +'<div class="sm" style="margin-top:8px;line-height:1.9;font-size:12.5px">البحث يشمل 32,011 مدينة في العالم، و58,352 مكانًا مغربيًا (قرية ودوار وحي) بإحداثياتها. والمواقيت تُحسب لإحداثيات النقطة المختارة نفسها لا لمدينة أخرى. اختيار المكان هنا مستقل عن المدينة المختارة في قسم التقويم.</div></div>'
   +'<div class="card" style="padding:12px"><h4 style="margin:0 0 6px">2) مواقيت اليوم المختار</h4>'
   +'<div style="display:flex;gap:6px;align-items:center;justify-content:space-between;margin:6px 0">'
   +'<button type="button" class="wgb" data-w="d-1">◀ السابق</button>'
@@ -453,7 +459,7 @@ function draw(){
   if(W.place){
     var sp=MAP.latLngToContainerPoint([W.place.lat,W.place.lon]);
     if(sp.x>-30&&sp.y>-30&&sp.x<sz.x+30&&sp.y<sz.y+30){
-      var snm=W.place.name||'المكان المختار',sfp=fp+2;
+      var snm=labNm(W.place)||'المكان المختار',sfp=fp+2;
       ctx.font=cvF(sfp);
       var sw2=ctx.measureText(snm).width;if(/[\u0600-\u06FF]/.test(snm))sw2=sw2*1.08+4;
       /* النص يُرسم من المرساة إلى اليمين: نجرب يمين النقطة ثم يسارها، ونفضّل ما يدخل في الإطار ويقع على البر */
@@ -486,7 +492,7 @@ function draw(){
     for(var a=gx-1;a<=gx+1;a++)for(var bb=gy-1;bb<=gy+1;bb++){var cell2=dgrid[a*1000+bb];if(cell2)for(var c2=0;c2<cell2.length;c2+=2){if(Math.abs(cell2[c2]-pt.x)<7&&Math.abs(cell2[c2+1]-pt.y)<7){near=true;break;}}}
     var inLab=false;for(var o2=0;o2<occ.length;o2+=4){if(pt.x>occ[o2]&&pt.x<occ[o2+2]&&pt.y>occ[o2+1]&&pt.y<occ[o2+3]){inLab=true;break;}}
     if(nL<maxL){
-      var t=I.nm[ix];if(!t)continue;
+      var t=isAR()?I.nm[ix]:(I.lb[ix]||I.nm[ix]);if(!t)continue;
       if(!I.ar[ix])continue;
       if(z<=9&&(I.tr[ix]|0)<2)continue;
       var startOff=0;
@@ -584,7 +590,7 @@ function drawCountries(ctx,sz,z,occ,dnm){
     var c=CT[i];if(c.x==null||!c.n)continue;
     var pt=MAP.latLngToContainerPoint([c.y,c.x]);
     if(pt.x<-30||pt.y<-20||pt.x>sz.x+30||pt.y>sz.y+20)continue;
-    var t=c.n,w=ctx.measureText(t).width*1.35+12;
+    var t=isAR()?c.n:(cnLat(c.n)||c.n),w=ctx.measureText(t).width*1.35+12;
     if(w>sz.x-8)continue;
     var cx2=Math.max(w/2+2,Math.min(sz.x-w/2-2,pt.x));
     var cy2=Math.max(fp*0.9+2,Math.min(sz.y-fp*0.9-2,pt.y));
@@ -612,7 +618,7 @@ function drawCountries(ctx,sz,z,occ,dnm){
     var c2=CT[i2];if(c2.x==null||!c2.n)continue;if(c2.n==='فلسطين'&&drawn>0&&dnm.indexOf(c2.n)>-1)continue;
     var pt2=MAP.latLngToContainerPoint([c2.y,c2.x]);
     if(pt2.x<-30||pt2.y<-20||pt2.x>sz.x+30||pt2.y>sz.y+20)continue;
-    var t2=c2.n,w2=ctx.measureText(t2).width*1.35+12;if(w2>sz.x-8)continue;
+    var t2=isAR()?c2.n:(cnLat(c2.n)||c2.n),w2=ctx.measureText(t2).width*1.35+12;if(w2>sz.x-8)continue;
     var cx3=Math.max(w2/2+2,Math.min(sz.x-w2/2-2,pt2.x)),cy3=Math.max(small*0.9+2,Math.min(sz.y-small*0.9-2,pt2.y));
     var X0=cx3-w2/2,Y0=cy3-small*0.9,X1=cx3+w2/2,Y1=cy3+small*0.9,cl=false;
     for(var o3=0;o3<occ.length;o3+=4){if(X0<occ[o3+2]&&X1>occ[o3]&&Y0<occ[o3+3]&&Y1>occ[o3+1]){cl=true;break;}}
@@ -630,10 +636,20 @@ function srcNote(){
   e.innerHTML=esc2((pi<0||!tl)?'الخريطة: الصورة المدمجة (بلا إنترنت) · الأسماء: بيانات التطبيق'
     :'الخريطة: '+(tlKind==='dark'?'CARTO (داكن)':PROV[pi].n)+(tlKind==='imagery'?' (صور جوية)':(tlKind==='gray'?' (خلفية فاتحة)':(tlKind==='dark'?'':' (شوارع)')))+' · '+n.toLocaleString('en')+' اسمًا · '+(CT?CT.length+' دولة':'الدول تُحمّل'));
 }
+function offSrc(){var a=window.EARTH&&window.EARTH.day;if(a)return a;var b=window.EARTH_LO&&window.EARTH_LO.day;return b||'';}
+function offPut(src){try{if(offImg){MAP.removeLayer(offImg);offImg=null;}
+  offImg=LF().imageOverlay(src,[[-85,-180],[85,180]],{pane:'wOffline',opacity:1,attribution:'NASA Blue Marble',interactive:false}).addTo(MAP);}catch(e){}}
 function addOffImg(){
-  if(offImg||!window.EARTH||!EARTH.day)return;
-  try{offImg=L.imageOverlay(EARTH.day,[[-85,-180],[85,180]],{pane:'wOffline',opacity:1,attribution:'NASA Blue Marble',interactive:false}).addTo(MAP);}catch(e){}
+  if(offImg)return;
+  var src=offSrc();if(!src)return;
+  offPut(src);
+  if(!window.EARTH&&!addOffImg.q){addOffImg.q=1;
+    var sc=document.createElement('script');sc.src='hijri/earth.js';sc.async=true;
+    sc.onload=function(){if(window.EARTH&&window.EARTH.day&&MAP)offPut(window.EARTH.day);};
+    sc.onerror=function(){};
+    try{document.head.appendChild(sc);}catch(e){}}
 }
+
 function chk(){
   if(W.chkTok)clearTimeout(W.chkTok);
   W.chkTok=setTimeout(function(){
@@ -667,7 +683,7 @@ function markSel(){
   if(!MAP||!W.place)return;
   if(selMark){try{MAP.removeLayer(selMark);}catch(e){}selMark=null;}
   var p=W.place;
-  selMark=L.circleMarker([p.lat,p.lon],{radius:7,color:'#ffffff',weight:2.5,fillColor:'#ff4d6d',fillOpacity:1}).addTo(MAP);
+  selMark=LF().circleMarker([p.lat,p.lon],{radius:7,color:'#ffffff',weight:2.5,fillColor:'#ff4d6d',fillOpacity:1}).addTo(MAP);
   selMark.bindTooltip(nf2(p.lat,3)+' , '+nf2(p.lon,3),{permanent:true,direction:'top',offset:[0,-8],className:'wsel'});
 }
 function updateNear(){
@@ -720,6 +736,7 @@ function start(){
   if(!ok)msg('تعذّر فتح الخريطة'+(W.err?' ('+esc2(W.err)+')':'')+'. البحث عن المكان ومواقيت اليوم وجدول الشهر الهجري تعمل كلها بدون خريطة.');
   loadPL();
 }
+try{var __ls=document.getElementById('falakLang');if(__ls&&!__ls.__wingHook){__ls.__wingHook=1;__ls.addEventListener('change',function(){setTimeout(function(){if(MAP){try{schedule();}catch(e){}}},80);});}}catch(e){}
 window.wingOpen=function(){
   syncDB();
   if(!DB){W.tries=(W.tries||0)+1;if(W.tries<15){setTimeout(window.wingOpen,300);return;}msg('تعذّر تحميل بيانات المدن. أعد فتح التطبيق.');return;}
