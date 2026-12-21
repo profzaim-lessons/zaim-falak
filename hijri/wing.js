@@ -296,7 +296,7 @@ function build(){
   if(a){a.value=String(W.asr);a.addEventListener('change',function(){W.asr=+a.value;try{localStorage.setItem('wingA',String(W.asr));}catch(e){}refreshDay();refreshMonth();});}
   var d=$('wingD');
   if(d)d.addEventListener('change',function(){var v=d.value;if(!v)return;var p=v.split('-');var n=dn(+p[0],+p[1],+p[2]);
-    if(!isNaN(n)){W.dnum=n;var h=g2h(n);W.hy=h.y;W.hm=h.m;refreshDay();refreshMonth();}});
+    if(!isNaN(n)){W.dnum=n;var h=g2h(n);W.hy=h.y;W.hm=h.m;refreshDay();syncMonthSel();}});
   document.addEventListener('click',function(ev){
     var b=ev.target.closest&&ev.target.closest('.wgb');if(!b)return;
     var w=b.dataset.w,h;
@@ -304,8 +304,8 @@ function build(){
     else if(w==='zo'){mapZoom(-1);}
     else if(w==='zr'){mapReset();}
     else if(w==='me'){mapToSel();}
-    else if(w==='d0'){W.dnum=localDn(Date.now(),W.place?W.place.tz:'UTC');h=g2h(W.dnum);W.hy=h.y;W.hm=h.m;refreshDay();refreshMonth();}
-    else if(w==='d-1'||w==='d1'){W.dnum+=(w==='d1'?1:-1);h=g2h(W.dnum);W.hy=h.y;W.hm=h.m;refreshDay();refreshMonth();}
+    else if(w==='d0'){W.dnum=localDn(Date.now(),W.place?W.place.tz:'UTC');h=g2h(W.dnum);W.hy=h.y;W.hm=h.m;refreshDay();syncMonthSel();}
+    else if(w==='d-1'||w==='d1'){W.dnum+=(w==='d1'?1:-1);h=g2h(W.dnum);W.hy=h.y;W.hm=h.m;refreshDay();syncMonthSel();}
     else if(w==='m0'){h=g2h(localDn(Date.now(),W.place?W.place.tz:'UTC'));W.hy=h.y;W.hm=h.m;refreshMonth();}
     else if(w==='m-1'){W.hm--;if(W.hm<1){W.hm=12;W.hy--;}refreshMonth();}
     else if(w==='m1'){W.hm++;if(W.hm>12){W.hm=1;W.hy++;}refreshMonth();}
@@ -380,6 +380,14 @@ function refreshDay(){
 }
 
 /* ---------- الشهر الهجري (يُبنى تدريجيًا حتى لا تتجمد الواجهة) ---------- */
+function syncMonthSel(){
+  var p=W.place;if(!p)return;
+  var h=g2h(W.dnum);
+  if(h.y!==W.hy||h.m!==W.hm){refreshMonth();return;}
+  var b=$('wingMonBody');if(!b||!W.monMap)return;
+  var rows=b.rows;
+  for(var i=0;i<rows.length;i++){var n=W.monMap[i];if(n===undefined)continue;rows[i].className=(n===W.dnum)?'now':'';}
+}
 function refreshMonth(){
   var e=$('wingMon');if(!e||!W.place)return;
   var p=W.place,len=monthLen(W.hy,W.hm),s=sOH(W.hy,W.hm),today=localDn(Date.now(),p.tz);
@@ -390,23 +398,23 @@ function refreshMonth(){
    +'<table><thead><tr><th>اليوم</th><th>الميلادي</th><th>الفجر</th><th>الشروق</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr></thead><tbody id="wingMonBody"></tbody></table>'
    +'<div id="wingMonNote" class="sm" style="margin-top:8px">جارٍ حساب أيام الشهر…</div>';
   var d=1;
+  W.monMap=[];W.monT0=performance.now();
   function cell(ms){return ms===null?'—':tzShow(ms,p.tz);}
   function step(){
     if(tok!==W.mtok)return;
     var b=$('wingMonBody');if(!b)return;
-    var frag='',k=0;
-    while(d<=len&&k<2){
+    if(d<=len){
       var n=s+d-1,t=timesOf(n),x=fromDn(n);
-      frag+='<tr'+(n===today?' class="now"':'')+'><td class="t">'+d+'</td><td class="tm">'+x.d+'/'+x.m+'</td>'
+      var tr=document.createElement('tr');
+      if(n===W.dnum)tr.className='now';
+      tr.innerHTML='<td class="t">'+d+'</td><td class="tm">'+x.d+'/'+x.m+'</td>'
         +'<td class="tm">'+cell(t.fajr)+'</td><td class="tm">'+cell(t.sunrise)+'</td><td class="tm">'+cell(t.dhuhr)+'</td><td class="tm">'+cell(t.asr)+'</td>'
-        +'<td class="tm">'+cell(t.maghrib)+'</td><td class="tm">'+cell(t.isha)+'</td></tr>';
-      d++;k++;
-    }
-    b.insertAdjacentHTML('beforeend',frag);
-    if(d<=len){requestAnimationFrame(step);}
-    else{var nt=$('wingMonNote');if(nt)nt.innerHTML=foot;}
+        +'<td class="tm">'+cell(t.maghrib)+'</td><td class="tm">'+cell(t.isha)+'</td>';
+      b.appendChild(tr);W.monMap.push(n);d++;
+      setTimeout(step,0);          /* سطر واحد في كل مهمة: لا تجميد بين السطور */
+    }else{var nt=$('wingMonNote');if(nt)nt.innerHTML=foot;W.t.monthMs=Math.round(performance.now()-W.monT0);}
   }
-  requestAnimationFrame(step);
+  setTimeout(step,0);
 }
 
 /* ---------- الخريطة (Leaflet، بلا WebGL) ---------- */

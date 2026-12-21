@@ -936,23 +936,25 @@ function glCityList(){
   }catch(e){}
   return (GLCITY=out);
 }
-function glList(){
+window.__glPerf=window.__glPerf||{list:0,n:0,max:0};
+function glList(){var __t=performance.now();window.__glPerf.n++;
   var now=glNow(),S=glSun(now),Rd=Math.PI/180,list=glCityList();
   var rows=[];
-  list.forEach(function(c){
-    var lat=c.lat,lon=c.lon,sp=Math.sin(lat*Rd),cp=Math.cos(lat*Rd);
-    if(Math.abs(cp)<1e-9)return;
-    var sd=Math.sin(S.dec*Rd),cd=Math.cos(S.dec*Rd),H=((lon-S.lon+540)%360)-180;
-    var c0=(Math.sin(-0.8333*Rd)-sp*sd)/(cp*cd);
-    if(c0<-1||c0>1)return;                          /* ليل أو نهار قطبي: لا حدث */
+  /* حساب تحليلي سريع لكل المدن (بلا حل عددي)، ثم حلّ عددي فقط للصفوف المعروضة */
+  var sd=Math.sin(S.dec*Rd),cd=Math.cos(S.dec*Rd),sRise=Math.sin(-0.8333*Rd);
+  for(var ci=0;ci<list.length;ci++){
+    var c=list[ci],lat=c.lat,lon=c.lon,sp=Math.sin(lat*Rd),cp=Math.cos(lat*Rd);
+    if(Math.abs(cp)<1e-9)continue;
+    var H=((lon-S.lon+540)%360)-180;
+    var c0=(sRise-sp*sd)/(cp*cd);
+    if(c0<-1||c0>1)continue;                        /* ليل أو نهار قطبي: لا حدث */
     var H0=Math.acos(c0)/Rd;
     var mR=(-H0-H)*4,mS=(H0-H)*4;                    /* بالدقائق، موجب = بعد، سالب = منذ */
     mR=((mR%1440)+1440)%1440;if(mR>720)mR-=1440;
     mS=((mS%1440)+1440)%1440;if(mS>720)mS-=1440;
-    var tR=glEvt(lat,lon,now+mR*60000),tS=glEvt(lat,lon,now+mS*60000);
     rows.push({cap:c.cap,n:c.n,tz:c.tz,y:lat,lo:lon,
-      rise:{t:tR,d:tR-now},set:{t:tS,d:tS-now}});
-  });
+      rise:{t:now+mR*60000,d:mR*60000},set:{t:now+mS*60000,d:mS*60000}});
+  }
   /* نافذة تتوسع تلقائيًا + حد أقصى لكل بلد حتى تبقى القائمة عالمية متنوعة */
   var W=15,rise=[],set=[];
   function pick(w,cap){
@@ -973,6 +975,13 @@ function glList(){
   pick(W,2);
   while((rise.length<6||set.length<6)&&W<720){W*=2;pick(W,2);}
   if(rise.length<6||set.length<6)pick(W,4);
+  /* الحلّ العددي (الدقيق) للصفوف المعروضة وحدها */
+  var seen={};
+  rise.concat(set).forEach(function(e){
+    var k=e.y.toFixed(2)+','+e.lo.toFixed(2);
+    if(seen[k]===undefined)seen[k]=glEvt(e.y,e.lo,e.t);
+    e.t=seen[k];e.d=e.t-now;
+  });
   function row(it){
     var d=it.t-now,rel=Math.abs(d)<60000?'الآن':(d>0?'بعد ':'منذ ')+glSpan(d);
     var zn=localDn(now,it.tz),zd=localDn(it.t,it.tz),zdm=zd<zn?' (أمس)':zd>zn?' (غدًا)':'';
@@ -983,6 +992,7 @@ function glList(){
   function lst(a){return a.length?a.map(row).join(''):'<div style="font-size:15px;color:#c3d0ee">لا مدينة في هذه النافذة.</div>';}
   var tzs=CITY?CITY.tz:'UTC';
   var e=document.getElementById('hjGlLists');if(e)e.innerHTML=glMoonCard(now)+glSunCard(now,S,tzs)+'<div class="card" style="padding:12px"><h3 style="margin:0 0 6px;font-size:21px;color:#f3d27a">الشروق والغروب الآن: العواصم والمدن الكبرى</h3><div style="font-size:14.5px;color:#c3d0ee;line-height:1.7">العواصم كلها + أكبر المدن في العالم (أكثر من 250 ألف نسمة)، كل سطر: المدينة والدولتها، الوقت المحلي مع فرق GMT، والمدة بعد/منذ الحدث. النافذة تبدأ بـ±15 دقيقة وتتوسع تلقائيًا حتى يوجد شروق وغروب، ولا تُعرض أكثر من مدينتين لكل بلد حتى تبقى القائمة عالمية متنوعة. تُحسب اللحظة عدديًا عند ارتفاع −0.8333° من موقع المدينة نفسها.</div></div><div class="card" style="padding:12px"><h4 style="font-size:19px;margin:0 0 4px">الشروق ('+rise.length+')</h4>'+lst(rise)+'</div><div class="card" style="padding:12px"><h4 style="font-size:19px;margin:0 0 4px">الغروب ('+set.length+')</h4>'+lst(set)+'</div>';
+  window.__glPerf.list+=performance.now()-__t;window.__glPerf.max=Math.max(window.__glPerf.max,performance.now()-__t);
   var tt=document.getElementById('hjGlNow');if(tt)tt.innerHTML=(GL.live?'الوقت الحالي':'الوقت المعروض')+' (UTC): '+new Date(now).toISOString().slice(0,16).replace('T',' ')+' · الشمس فوق خط العرض '+nf(S.dec,1)+'° وخط الطول '+nf(S.lon,1)+'°';
   glSyncT();
 }
@@ -1111,7 +1121,7 @@ function glSunC(){var k=Math.floor(glNow()/1000);if(_sunC.k!==k||!_sunC.v){_sunC
 function glMoonC(){var k=Math.floor(glNow()/1000);if(_moonC.k!==k||!_moonC.v){_moonC.k=k;_moonC.v=glMoon(k*1000);}return _moonC.v;}
 var TW=[[-0.8333,'حافة الشمس','#fff27a','#ff9e3d'],[-6,'شفق مدني','#6dffb0','#ff4f7b'],[-12,'شفق بحري','#3fe0ff','#c06bff'],[-18,'شفق فلكي','#5b8cff','#ffffff']];
 function glSun(ms){var jd=jdOfMs(ms),s=HJ.sunAlt(jd,0,0);var lon=((s.ra-HJ.gmst(jd))%360+540)%360-180;return {dec:s.dec,lon:lon};}
-function glEvt(lat,lon,tEst){var f=function(t){return HJ.sunAlt(jdOfMs(t),lat,lon).alt+.8333;},lo=tEst-6e6,hi=tEst+6e6,fl=f(lo),fh=f(hi);if((fl<0)===(fh<0))return tEst;for(var i=0;i<30;i++){var mid=(lo+hi)/2,fm=f(mid);if((fm<0)===(fl<0)){lo=mid;fl=fm;}else hi=mid;}return Math.round((lo+hi)/2);}
+function glEvt(lat,lon,tEst){var f=function(t){return HJ.sunAlt(jdOfMs(t),lat,lon).alt+.8333;},lo=tEst-6e6,hi=tEst+6e6,fl=f(lo),fh=f(hi);if((fl<0)===(fh<0))return tEst;for(var i=0;i<11;i++){var mid=(lo+hi)/2,fm=f(mid);if((fm<0)===(fl<0)){lo=mid;fl=fm;}else hi=mid;}return Math.round((lo+hi)/2);}
 function glHex(c,a){var n=parseInt(c.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
 /* ---- بيانات: صور + حدود ---- */
 function glFetchEarth(cb){
@@ -1366,14 +1376,12 @@ function glHtml(){
   +'<div id="hjGlWrap" style="position:relative;max-width:440px;margin:0 auto"><canvas id="hjGlCvG" width="640" height="640" style="width:100%;display:block;touch-action:none;border-radius:18px;background:#02050f"></canvas><canvas id="hjGlCvO" width="640" height="640" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"></canvas>'
   +'<canvas id="hjGlCvF" width="900" height="450" style="display:none;width:100%;touch-action:none;border-radius:12px;background:#02050f"></canvas><div id="hjGlMsg" style="display:none;position:absolute;left:8px;right:8px;top:40%;text-align:center;background:#000c;border:1px solid #d4af37;border-radius:12px;padding:10px;color:#f3d27a;font-size:13px;line-height:1.8"></div></div>'
   +'<style>.gtb{border:1px solid rgba(159,180,230,.45);background:transparent;color:#dfe8ff;border-radius:16px;padding:7px 9px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}</style>'
-  +'<div class="card" id="hjGlTime" style="padding:12px;border-color:#9fb4e6;margin-top:8px"><b style="color:#dfe8ff;font-size:17px">التحويل الزمني (توقيت UTC)</b><div id="hjGlTS" style="margin:4px 0 6px;font-size:14px"></div>'
-  +'<div id="hjGlBig" style="text-align:center;direction:ltr;font-variant-numeric:tabular-nums;font-size:42px;font-weight:700;color:#f3d27a;line-height:1.1;letter-spacing:2px">--:--</div>'
-  +'<div id="hjGlBigD" style="text-align:center;direction:ltr;font-size:14px;color:#c3d0ee;margin:2px 0 8px">—</div>'
-  +'<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 10px"><button type="button" class="gtb" data-t="-60">− ساعة</button><button type="button" class="gtb" data-t="-10">− 10 دقائق</button><button type="button" class="gtb" data-t="-1">− دقيقة</button><button type="button" class="gtb" data-t="1">+ دقيقة</button><button type="button" class="gtb" data-t="10">+ 10 دقائق</button><button type="button" class="gtb" data-t="60">+ ساعة</button></div>'
-  +'<label style="display:flex;justify-content:space-between;align-items:baseline;margin-top:2px">الساعة <b id="hjGlHL" style="color:#f3d27a;direction:ltr;font-size:16px">--</b></label><input type="range" id="hjGlHour" min="0" max="23" step="1" style="width:100%">'
-  +'<label style="display:flex;justify-content:space-between;align-items:baseline;margin-top:2px">الدقيقة <b id="hjGlML" style="color:#f3d27a;direction:ltr;font-size:16px">--</b></label><input type="range" id="hjGlMin" min="0" max="59" step="1" style="width:100%">'
-  +'<style>#hjGlHour,#hjGlMin{height:34px;accent-color:#d4af37;touch-action:pan-y}#hjGlHour::-webkit-slider-thumb,#hjGlMin::-webkit-slider-thumb{width:28px;height:28px}#hjGlHour::-moz-range-thumb,#hjGlMin::-moz-range-thumb{width:26px;height:26px}</style>'
-  +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px"><input type="date" id="hjGlTD" min="1601-01-01" max="2149-12-31" style="flex:1 1 140px"></div><div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center"><button type="button" class="gtb" data-d="m-1">− شهر ميلادي</button><button type="button" class="gtb" data-d="s-1">− شهر قمري</button><button type="button" class="gtb" data-d="-1440">− يوم</button><button type="button" class="gtb" data-d="-60">− ساعة</button><button type="button" class="gtb" data-d="now" style="background:#d4af3755">الآن (مباشر)</button><button type="button" class="gtb" data-d="60">+ ساعة</button><button type="button" class="gtb" data-d="1440">+ يوم</button><button type="button" class="gtb" data-d="s1">+ شهر قمري</button><button type="button" class="gtb" data-d="m1">+ شهر ميلادي</button></div><div class="sm" style="margin-top:6px;font-size:12px;color:#8c99bd;line-height:1.8">يتحرك بالكرة: الشمس والقمر وخط الشفق والقوائم، لأي لحظة بين 1601 و2149 م. الشهر القمري = 29.53059 يومًا (الشهر الاقتراني) وهو أنسب لمتابعة الأطوار.</div></div>'
+  +'<div class="card" id="hjGlTime" style="padding:10px;border-color:#9fb4e6;margin-top:8px"><b style="color:#dfe8ff;font-size:16px">التحويل الزمني (توقيت UTC)</b><div id="hjGlTS" style="margin:2px 0 4px;font-size:13px"></div>'
+  +'<div style="display:flex;align-items:center;gap:6px;margin:4px 0 2px"><button type="button" class="gtb" data-t="-60">− ساعة</button><button type="button" class="gtb" data-t="-1">− دقيقة</button><div style="flex:1 1 auto;text-align:center;min-width:96px"><div id="hjGlBig" style="direction:ltr;font-variant-numeric:tabular-nums;font-size:34px;font-weight:700;color:#f3d27a;line-height:1.05">--:--</div><div id="hjGlBigD" style="direction:ltr;font-size:11.5px;color:#c3d0ee">—</div></div><button type="button" class="gtb" data-t="1">+ دقيقة</button><button type="button" class="gtb" data-t="60">+ ساعة</button></div>'
+  +'<input type="range" id="hjGlHour" min="0" max="23" step="1" style="width:100%;height:28px;accent-color:#d4af37" aria-label="الساعة">'
+  +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 6px"><input type="date" id="hjGlTD" min="1601-01-01" max="2149-12-31" style="flex:1 1 140px"></div>'
+  +'<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center"><button type="button" class="gtb" data-d="m-1">− شهر ميلادي</button><button type="button" class="gtb" data-d="s-1">− شهر قمري</button><button type="button" class="gtb" data-d="-1440">− يوم</button><button type="button" class="gtb" data-d="now" style="background:#d4af3755">الآن (مباشر)</button><button type="button" class="gtb" data-d="1440">+ يوم</button><button type="button" class="gtb" data-d="s1">+ شهر قمري</button><button type="button" class="gtb" data-d="m1">+ شهر ميلادي</button></div>'
+  +'<div class="sm" style="margin-top:6px;font-size:12px;color:#8c99bd;line-height:1.8">يتحرك بالكرة: الشمس والقمر وخط الشفق والقوائم، لأي لحظة بين 1601 و2149 م. الشهر القمري = 29.53059 يومًا (الشهر الاقتراني) وهو أنسب لمتابعة الأطوار.</div></div>'
   +'<div id="hjGlZoom" style="display:none;gap:6px;justify-content:center;margin:6px 0"><button type="button" class="glb" data-g="zi">تكبير +</button><button type="button" class="glb" data-g="zo">تصغير −</button><button type="button" class="glb" data-g="rot" id="hjGlBrot">تدوير تلقائي: متوقف</button></div>'
   +'<div class="sm" id="hjGlNow" style="text-align:center"></div>'
   +'<div class="sm" style="text-align:center;margin-top:2px;font-size:12px;color:#f3d27a">المس دولة لترى شروقها وغروبها اليوم، أو المس أي خط لتعرف هل هو خط شروق أم غروب. اسحب لتدوير الخريطة، واستعمل التكبير والتصغير (أو اقرص بإصبعين).</div>'
@@ -1476,11 +1484,10 @@ function glBindT(){
     if(d==='now')glLive();else if(d==='m1')glSetT(glAddMonth(n,1));else if(d==='m-1')glSetT(glAddMonth(n,-1));else if(d==='s1')glSetT(n+29.530589*864e5);else if(d==='s-1')glSetT(n-29.530589*864e5);else glSetT(n+(+d)*60000);});
   function fromInputs(){var di=$('hjGlTD'),ti=$('hjGlTT');if(!di||!di.value)return;var p=di.value.split('-'),q=(ti&&ti.value?ti.value:'00:00').split(':');var ms=Date.UTC(+p[0],+p[1]-1,+p[2],+q[0],+q[1]);if(!isNaN(ms))glSetT(ms);}
   var di=$('hjGlTD'),ti=$('hjGlTT');if(di){di.addEventListener('change',fromInputs);}if(ti){ti.addEventListener('change',fromInputs);}
-  function fromSliders(){var hr=$('hjGlHour'),mn=$('hjGlMin');if(!hr||!mn)return;var d=new Date(glNow());
-    glSetT(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),+hr.value,+mn.value));}
-  var hr=$('hjGlHour'),mn=$('hjGlMin');
-  if(hr){hr.addEventListener('input',fromSliders);hr.addEventListener('change',fromSliders);}
-  if(mn){mn.addEventListener('input',fromSliders);mn.addEventListener('change',fromSliders);}}
+  function fromSlider(){var hr=$('hjGlHour');if(!hr)return;var d=new Date(glNow());
+    glSetT(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),+hr.value,d.getUTCMinutes()));}
+  var hr=$('hjGlHour');
+  if(hr){hr.addEventListener('input',fromSlider);hr.addEventListener('change',fromSlider);}}
 var glLast=0;
 function glFrame(ts){requestAnimationFrame(glFrame);var e=document.getElementById('hjGlobe');if(!e||e.style.display==='none'||document.hidden)return;glStart();if(!GL.ready)return;
   var dt=ts-glLast;if(dt<33&&!GL.drag)return;glLast=ts;if(dt>200)dt=33;GL.fts=GL.fts||[];GL.fts.push(dt);if(GL.fts.length>40)GL.fts.shift();
