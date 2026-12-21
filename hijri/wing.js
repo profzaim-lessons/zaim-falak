@@ -388,33 +388,77 @@ function syncMonthSel(){
   var rows=b.rows;
   for(var i=0;i<rows.length;i++){var n=W.monMap[i];if(n===undefined)continue;rows[i].className=(n===W.dnum)?'now':'';}
 }
+function mkey(){var p=W.place||{};return (p.lat||0).toFixed(4)+'|'+(p.lon||0).toFixed(4)+'|'+(p.tz||'')+'|'+W.mkey+'|'+W.asr;}
+function monthKey(y,m){return y+'_'+m;}
+function monthDays(hy,hm){var len=monthLen(hy,hm),s=sOH(hy,hm),a=[];for(var d=1;d<=len;d++)a.push(s+d-1);return a;}
+/* تحميل شهر مسبقًا في وقت الفراغ: تصبح تغيير الشهر فوريًا */
+function warmMonth(hy,hm){
+  W.warm=W.warm||{};
+  if(!W.wkey)W.wkey=mkey();
+  if(W.wkey!==mkey()){W.warm={};W.wkey=mkey();}
+  var k=monthKey(hy,hm);if(W.warm[k])return;
+  W.warm[k]='run';
+  var days=monthDays(hy,hm),i=0;
+  var idle=window.requestIdleCallback||function(f){return setTimeout(function(){f({timeRemaining:function(){return 8;}});},24);};
+  function step(){
+    if(W.filling){idle(step);return;}          /* الأولوية للجدول الظاهر */
+    var t0=performance.now();
+    while(i<days.length&&performance.now()-t0<12){timesOf(days[i]);i++;}
+    if(i<days.length){idle(step);}else{W.warm[k]='done';}
+  }
+  idle(step);
+}
+function warmNeighbours(){
+  /* الاتجاه الغالب هو التقدّم: نُدفّئ الشهرين المواليين ثم السابق */
+  var y=W.hy,m=W.hm;
+  function fwd(k){var mm=m+k,yy=y+Math.floor((mm-1)/12);mm=((mm-1)%12+12)%12+1;return [yy,mm];}
+  var a1=fwd(1),a2=fwd(2),b1=fwd(-1);
+  warmMonth(a1[0],a1[1]);warmMonth(a2[0],a2[1]);warmMonth(b1[0],b1[1]);
+}
 function refreshMonth(){
   var e=$('wingMon');if(!e||!W.place)return;
-  var p=W.place,len=monthLen(W.hy,W.hm),s=sOH(W.hy,W.hm),today=localDn(Date.now(),p.tz);
+  var p=W.place,len=monthLen(W.hy,W.hm),s=sOH(W.hy,W.hm);
   var tok=W.mtok=(W.mtok||0)+1;
   var foot='<div class="sm" style="margin-top:8px;line-height:1.9;font-size:12.5px">بداية الشهر هنا محسوبة فلكيًا بنموذج «'+API.modelById(API.getModel()).n+'» المستعمل في التطبيق، وقد تختلف يومًا عن الإعلان الرسمي في بلدك. الأوقات بتوقيت '+esc2(p.name)+' عند الإحداثيات المختارة.</div>';
-  e.innerHTML='<div style="text-align:center;font-size:17px;font-weight:700;color:#f3d27a;margin:2px 0 6px">'+MN[W.hm-1]+' '+W.hy+' هـ</div>'
+  var head='<div style="text-align:center;font-size:17px;font-weight:700;color:#f3d27a;margin:2px 0 6px">'+MN[W.hm-1]+' '+W.hy+' هـ</div>'
    +'<div class="sm" style="text-align:center;margin-bottom:6px">'+fD(s,true)+' — '+fD(s+len-1,true)+' · طول الشهر المحسوب: '+len+' يومًا</div>'
    +'<table><thead><tr><th>اليوم</th><th>الميلادي</th><th>الفجر</th><th>الشروق</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr></thead><tbody id="wingMonBody"></tbody></table>'
    +'<div id="wingMonNote" class="sm" style="margin-top:8px">جارٍ حساب أيام الشهر…</div>';
-  var d=1;
-  W.monMap=[];W.monT0=performance.now();
+  W.monT0=performance.now();
+  W.monMap=[];W.monRows=[];
+  /* الجدول يُبنى كاملًا فورًا (هيكل + أيام)، والقيم تُملأ بعدها */
+  var rows='',d,n,x;
+  for(d=1;d<=len;d++){n=s+d-1;x=fromDn(n);W.monMap.push(n);
+    rows+='<tr'+(n===W.dnum?' class="now"':'')+'><td class="t">'+d+'</td><td class="tm">'+x.d+'/'+x.m+'</td><td class="tm">…</td><td class="tm">…</td><td class="tm">…</td><td class="tm">…</td><td class="tm">…</td><td class="tm">…</td></tr>';}
+  e.innerHTML=head;
+  var b=$('wingMonBody');b.innerHTML=rows;
+  for(d=0;d<b.rows.length;d++)W.monRows.push(b.rows[d]);
   function cell(ms){return ms===null?'—':tzShow(ms,p.tz);}
-  function step(){
-    if(tok!==W.mtok)return;
-    var b=$('wingMonBody');if(!b)return;
-    if(d<=len){
-      var n=s+d-1,t=timesOf(n),x=fromDn(n);
-      var tr=document.createElement('tr');
-      if(n===W.dnum)tr.className='now';
-      tr.innerHTML='<td class="t">'+d+'</td><td class="tm">'+x.d+'/'+x.m+'</td>'
-        +'<td class="tm">'+cell(t.fajr)+'</td><td class="tm">'+cell(t.sunrise)+'</td><td class="tm">'+cell(t.dhuhr)+'</td><td class="tm">'+cell(t.asr)+'</td>'
-        +'<td class="tm">'+cell(t.maghrib)+'</td><td class="tm">'+cell(t.isha)+'</td>';
-      b.appendChild(tr);W.monMap.push(n);d++;
-      setTimeout(step,0);          /* سطر واحد في كل مهمة: لا تجميد بين السطور */
-    }else{var nt=$('wingMonNote');if(nt)nt.innerHTML=foot;W.t.monthMs=Math.round(performance.now()-W.monT0);}
+  var k=monthKey(W.hy,W.hm);
+  W.warm=W.warm||{};
+  if(W.wkey!==mkey()){W.warm={};W.wkey=mkey();}
+  var i=0;W.filling=1;
+  function fill(){
+    if(tok!==W.mtok){W.filling=0;return;}
+    var t0=performance.now();
+    while(i<len&&performance.now()-t0<12){
+      var tr=W.monRows[i];if(!tr){i++;continue;}
+      var t=timesOf(W.monMap[i]);
+      if(t){var c=tr.cells;
+        c[2].textContent=cell(t.fajr);c[3].textContent=cell(t.sunrise);c[4].textContent=cell(t.dhuhr);
+        c[5].textContent=cell(t.asr);c[6].textContent=cell(t.maghrib);c[7].textContent=cell(t.isha);}
+      i++;
+    }
+    if(i<len){setTimeout(fill,0);}
+    else{
+      W.filling=0;
+      W.warm[k]='done';
+      var nt=$('wingMonNote');if(nt)nt.innerHTML=foot;
+      W.t.monthMs=Math.round(performance.now()-W.monT0);
+      setTimeout(warmNeighbours,400);   /* الشهران المجاوران يُحسبان في وقت الفراغ */
+    }
   }
-  setTimeout(step,0);
+  setTimeout(fill,0);
 }
 
 /* ---------- الخريطة (Leaflet، بلا WebGL) ---------- */
