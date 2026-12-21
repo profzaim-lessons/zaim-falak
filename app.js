@@ -1231,18 +1231,18 @@ var GL_FS=['#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else',
 'const float PI=3.14159265;',
 'float B(float h){float b;if(h<-18.0)b=mix(0.11,0.14,clamp((h+90.0)/72.0,0.0,1.0));else if(h<-12.0)b=mix(0.14,0.21,(h+18.0)/6.0);else if(h<-6.0)b=mix(0.21,0.32,(h+12.0)/6.0);else if(h<-0.8333)b=mix(0.32,0.46,(h+6.0)/5.1667);else if(h<6.0)b=mix(0.46,0.7,(h+0.8333)/6.8333);else if(h<20.0)b=mix(0.7,0.93,(h-6.0)/14.0);else if(h<45.0)b=mix(0.93,1.0,(h-20.0)/25.0);else b=1.0+0.06*clamp((h-45.0)/45.0,0.0,1.0);return b;}',
 'float DS=1.0;float GP=1.0;',
-'vec3 ln(vec3 c,float h,float L,float w,vec3 ca,vec3 cb,float morning){float a=smoothstep(w,w*0.35,abs(h-L))*mix(DS,1.0,morning)*GP;return mix(c,mix(cb,ca,morning),a*0.95);}',
+'vec3 ln(vec3 c,float h,float L,float w,vec3 col,float al){float a=smoothstep(w,w*0.5,abs(h-L))*GP;return mix(c,col,a*al);}',
 'void main(){vec2 p=(gl_FragCoord.xy-0.5*res)/R;float r2=dot(p,p);',
 ' if(r2>1.0){float rr=sqrt(r2);float g=exp(-(rr-1.0)*14.0)*0.85;float dn=clamp((p.x*sunS.x+p.y*sunS.y)/rr*0.9+0.45,0.12,1.0);g*=dn;vec2 q=floor(gl_FragCoord.xy*0.5);float hh=fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);float st=step(0.9965,hh)*(0.4+0.6*fract(hh*91.7));vec3 bg=vec3(0.008,0.02,0.06)+vec3(st);vec3 col=bg*(1.0-g)+vec3(0.35,0.65,1.0)*g;if(rr>1.5)col=bg;gl_FragColor=vec4(col,1.0);return;}',
 ' float z=sqrt(1.0-r2);float sp=p.y*cos(view.y)+z*sin(view.y);float phi=asin(clamp(sp,-1.0,1.0));float lam=view.x+atan(p.x,z*cos(view.y)-p.y*sin(view.y));',
-' GP=smoothstep(0.02,0.07,abs(sin(lam-sun.y)));DS=step(0.4,fract((phi*1.3+lam)*5.0));vec2 uv=vec2(fract(lam/(2.0*PI)+0.5),0.5-phi/PI);vec3 day=texture2D(tDay,uv).rgb;float nl=texture2D(tNight,uv).r;vec4 ov=texture2D(tOv,uv);',
+' GP=smoothstep(0.012,0.055,abs(sin(lam-sun.y)));vec2 uv=vec2(fract(lam/(2.0*PI)+0.5),0.5-phi/PI);vec3 day=texture2D(tDay,uv).rgb;float nl=texture2D(tNight,uv).r;vec4 ov=texture2D(tOv,uv);',
 ' float sh=sin(phi)*sin(sun.x)+cos(phi)*cos(sun.x)*cos(lam-sun.y);float h=degrees(asin(clamp(sh,-1.0,1.0)));float b=B(h);',
 ' vec3 tint=vec3(1.0);if(h<-0.8333){if(h>-6.0){float w=(h+6.0)/5.1667;tint=vec3(1.05,0.8+0.2*w,0.72+0.28*w);}else if(h>-12.0)tint=vec3(0.66,0.74,1.0);else if(h>-18.0)tint=vec3(0.55,0.63,1.0);else tint=vec3(0.48,0.56,0.96);}',
 ' vec3 c=day*b*tint;float dark=1.0-smoothstep(-8.0,0.0,h);c+=vec3(1.0,0.78,0.45)*nl*nl*dark*1.8;',
 ' float gl=exp(-pow((h+0.8333)/2.2,2.0));c+=vec3(0.27,0.11,0.0)*gl*b;',
 ' c=mix(c,ov.rgb*max(0.62,b),ov.a);',
 ' float morning=step(sin(lam-sun.y),0.0);',
-' c=ln(c,h,-0.8333,0.7,vec3(1.0,0.95,0.48),vec3(1.0,0.62,0.24),morning);c=ln(c,h,-6.0,0.75,vec3(0.43,1.0,0.69),vec3(1.0,0.31,0.48),morning);c=ln(c,h,-12.0,0.75,vec3(0.25,0.88,1.0),vec3(0.75,0.42,1.0),morning);c=ln(c,h,-18.0,0.75,vec3(0.36,0.55,1.0),vec3(1.0,1.0,1.0),morning);',
+' c=ln(c,h,-0.8333,0.26,vec3(1.0,0.99,0.95),0.40);c=ln(c,h,-6.0,0.24,vec3(0.96,0.98,1.0),0.28);c=ln(c,h,-12.0,0.22,vec3(0.93,0.96,1.0),0.19);c=ln(c,h,-18.0,0.20,vec3(0.91,0.94,1.0),0.12);',
 ' float rim=pow(1.0-z,3.0)*0.55*max(0.18,b);c+=vec3(0.27,0.49,0.82)*rim;',
 ' gl_FragColor=vec4(c,1.0);}'].join('\n');
 function glSetupGL(cv){
@@ -1351,12 +1351,11 @@ function glDrawFlat(){
   var px=function(lon){var d=(lon-F.cx);d=((d+540)%360)-180;return W/2+d/(360/z)*W;};
   var curves=GL.curves&&Date.now()-GL.curvesT<15000?GL.curves:(GL.curves=glCurves(),GL.curvesT=Date.now(),GL.curves);
   x.lineJoin='round';x.lineCap='round';
-  curves.forEach(function(c){var L=TW[c.li],col=c.side===0?L[2]:L[3];
+  curves.forEach(function(c){var L=TW[c.li],col='rgba(255,255,255,'+(0.08+0.06*(3-c.li))+')';
     [-360,0,360].forEach(function(off){
       x.beginPath();var pen=false,pl=null;
       c.pts.forEach(function(p){var X=W/2+(p[0]+off-F.cx)/(360/z)*W,Y=(F.cy-p[1])/(180/z)*H+H/2;if(pen&&pl&&Math.abs(X-pl)>W/2){pen=false;}if(!pen){x.moveTo(X,Y);pen=true;}else x.lineTo(X,Y);pl=X;});
-      x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=4.2*(W/400);x.setLineDash([]);x.stroke();
-      x.strokeStyle=col;x.lineWidth=2.2*(W/400);x.setLineDash(c.side===1?[7*(W/400),4*(W/400)]:[]);x.stroke();x.setLineDash([]);});});
+      x.strokeStyle=col;x.lineWidth=1.1*(W/400);x.setLineDash([]);x.stroke();});});
   /* أسماء الدول */
   var rk=glRank(),n=z<1.5?26:z<2.5?55:z<4?110:rk.length,used=[],dp=W/400;
   x.font='700 '+Math.round((10.5+Math.min(z,3)*.8)*dp)+'px "Noto Naskh Arabic",sans-serif';x.textAlign='center';x.lineJoin='round';
@@ -1369,8 +1368,8 @@ function glDrawFlat(){
 }
 /* ---- واجهة ---- */
 function glHtml(){
-  var chips='';TW.forEach(function(L){chips+='<div style="display:flex;align-items:center;gap:6px;margin:3px 0"><span style="display:inline-block;width:26px;height:0;border-top:3px solid '+L[2]+'"></span><span style="display:inline-block;width:26px;height:0;border-top:3px dashed '+L[3]+'"></span><span class="sm">'+L[1]+(L[0]>-1?' (0°)':' ('+L[0]+'°)')+'</span></div>';});
-  return '<div class="card"><h4>الكرة الأرضية (Globe Terre): النهار والليل الآن</h4><div class="sm" style="line-height:1.9">خريطة بصور أقمار صناعية حقيقية (NASA Blue Marble) مع حدود الدول، والنهار والليل الآن محسوبان من موضع الشمس الحقيقي. على جانب الشروق خطوط متصلة، وعلى جانب الغروب خطوط متقطعة، وكل جانب فيه ثلاث مراحل شفق.</div>'
+  var chips='';TW.forEach(function(L,i){chips+='<div style="display:flex;align-items:center;gap:6px;margin:3px 0"><span style="display:inline-block;width:26px;height:0;border-top:2px solid rgba(255,255,255,'+(0.18+0.13*(3-i))+')"></span><span class="sm">'+L[1]+(L[0]>-1?' (0°)':' ('+L[0]+'°)')+'</span></div>';});
+  return '<div class="card"><h4>الكرة الأرضية (Globe Terre): النهار والليل الآن</h4><div class="sm" style="line-height:1.9">خريطة بصور أقمار صناعية حقيقية (NASA Blue Marble) مع حدود الدول، والنهار والليل الآن محسوبان من موضع الشمس الحقيقي. وخطوط الشفق رقيقة بيضاء شفافة: كل خط يبيّن حدّ مرحلة شفق، وتزداد وضوحًا قرب حافة الشمس.</div>'
   +'<div style="display:flex;gap:6px;justify-content:center;margin:8px 0"><button type="button" class="glb" data-g="mg" id="hjGlBg">كرة</button><button type="button" class="glb" data-g="mf" id="hjGlBf">خريطة مسطحة</button><button type="button" class="glb" data-g="moon" id="hjGlBm">القمر</button></div>'
   +'<div id="hjGlTS2" style="text-align:center;font-size:15px;margin:6px 0;line-height:1.7"></div>'
   +'<div id="hjGlWrap" style="position:relative;max-width:440px;margin:0 auto"><canvas id="hjGlCvG" width="640" height="640" style="width:100%;display:block;touch-action:none;border-radius:18px;background:#02050f"></canvas><canvas id="hjGlCvO" width="640" height="640" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"></canvas>'
@@ -1386,7 +1385,7 @@ function glHtml(){
   +'<div class="sm" id="hjGlNow" style="text-align:center"></div>'
   +'<div class="sm" style="text-align:center;margin-top:2px;font-size:12px;color:#f3d27a">المس دولة لترى شروقها وغروبها اليوم، أو المس أي خط لتعرف هل هو خط شروق أم غروب. اسحب لتدوير الخريطة، واستعمل التكبير والتصغير (أو اقرص بإصبعين).</div>'
   +'<div id="hjGlInfo"></div>'
-  +'<div style="background:#0b1438;border:1px solid #ffffff22;border-radius:12px;padding:8px 10px;margin-top:8px"><b class="sm" style="color:#f3d27a">دليل الخطوط</b> <span class="sm">(متصل = جهة الشروق، متقطع = جهة الغروب)</span>'+chips+'<div class="sm" style="line-height:1.9;margin-top:4px"><span style="color:#ffd84a">●</span> الشمس فوق هذه النقطة تمامًا · <span style="color:#ff4d6d">●</span> مدينتك المختارة · <span style="color:#fff27a">——</span> حدود الدول</div></div>'
+  +'<div style="background:#0b1438;border:1px solid #ffffff22;border-radius:12px;padding:8px 10px;margin-top:8px"><b class="sm" style="color:#f3d27a">دليل الخطوط</b> <span class="sm">(خطوط رقيقة شفافة: تزداد وضوحًا كلما اقتربنا من حافة الشمس)</span>'+chips+'<div class="sm" style="line-height:1.9;margin-top:4px"><span style="color:#ffd84a">●</span> الشمس فوق هذه النقطة تمامًا · <span style="color:#ff4d6d">●</span> مدينتك المختارة · <span style="color:#fff27a">——</span> حدود الدول</div></div>'
   +'<div class="sm" style="line-height:2;margin-top:6px"><b style="color:#f3d27a">المراحل الثلاث (مقترح تنظيمي):</b><br>① شفق مدني: الشمس بين 0° و−6° تحت الأفق، ما زال الضوء يكفي للقراءة.<br>② شفق بحري: بين −6° و−12°، يظهر الأفق البحري بالكاد.<br>③ شفق فلكي: بين −12° و−18°، آخر بقايا الضوء، وبعده ليل كامل.</div>'
   +'<div class="sm" style="text-align:center;font-size:10.5px;color:#8c99bd;margin-top:6px;line-height:1.8">الصور: NASA Blue Marble (Visible Earth، ملك عام) · أضواء المدن: DMSP/OLS بيانات 1994-1995، NASA/NOAA (ملك عام) · الحدود: Natural Earth 1:50m (ملك عام). الصورة بدقة 2048 بكسل عرضًا، فالتفاصيل الصغيرة غير ظاهرة.</div></div>'
   +'<div id="hjGlLists"></div>'
