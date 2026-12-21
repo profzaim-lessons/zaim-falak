@@ -82,7 +82,6 @@ function buildIdx(){
         var cn2=cname(cc,i,c);la.push(c[2]);lo.push(c[3]);nm.push(cn2);lb.push(c[0]||'');rk.push(impCity(c[5]||0));tz.push(c[4]|0);var arf=ARRE.test(cn2)?1:0;isAr.push(arf);tier.push(tierForPop(c[5]||0));isMa.push((cc==='MA'||cc==='EH')?1:0);isTr.push(arf?(((cc==='MA'||cc==='EH')||(c[5]||0)>=100000)?2:1):0);}}
   }
   dbn=la.length;
-  if(PL&&PL.p){var p=PL.p;for(j=0;j<p.length;j++){var r=p[j];la.push(r[0]);lo.push(r[1]);nm.push(r[2]);lb.push(r[3]||'');rk.push(OSMIMP[r[4]]||4);tier.push(0);tz.push(-1);isAr.push(ARRE.test(r[2])?1:0);isMa.push(1);isTr.push(r[5]|0);}}
   var n=la.length,grid={};
   for(j=0;j<n;j++){
     var key=Math.floor((lo[j]+180)*4)*1000+Math.floor((la[j]+90)*4);
@@ -90,8 +89,33 @@ function buildIdx(){
   }
   var order=[];for(j=0;j<n;j++)order.push(j);
   order.sort(function(a,b){return rk[b]-rk[a];});
-  IDX={la:la,lo:lo,nm:nm,lb:lb,rk:rk,tz:tz,ar:isAr,ma:isMa,tr:isTr,tier:tier,grid:grid,order:order,n:n,dbn:dbn};
+  IDX={la:la,lo:lo,nm:nm,lb:lb,rk:rk,tz:tz,ar:isAr,ma:isMa,tr:isTr,tier:tier,grid:grid,order:order,n:n,dbn:dbn,pn:0,pTot:(PL&&PL.p)?PL.p.length:0};
+  if(IDX.pTot)startMerge();
   return IDX;
+}
+/* أماكن المغرب (58 ألفًا) تُدمج في الفهرس على دفعات صغيرة، فلا تتجمد الواجهة */
+var MQ={on:0};
+function mergeChunk(){
+  var I=IDX;if(!I||!PL||!PL.p||I.pn>=PL.p.length)return 0;
+  var p=PL.p,n0=I.pn,end=Math.min(p.length,I.pn+5000),j;
+  for(j=I.pn;j<end;j++){var r=p[j];if(!r)continue;
+    var ix=I.la.length;
+    I.la.push(r[0]);I.lo.push(r[1]);I.nm.push(r[2]);I.lb.push(r[3]||'');I.rk.push(OSMIMP[r[4]]||4);
+    I.tier.push(0);I.tz.push(-1);I.ar.push(ARRE.test(r[2])?1:0);I.ma.push(1);I.tr.push(r[5]|0);
+    var key=Math.floor((r[1]+180)*4)*1000+Math.floor((r[0]+90)*4);
+    (I.grid[key]||(I.grid[key]=[])).push(ix);
+    I.order.push(ix);
+  }
+  I.pn=end;I.n=I.la.length;
+  return I.pn-n0;
+}
+function startMerge(){if(!IDX||!IDX.pTot||IDX.pn>=IDX.pTot||MQ.on)return;MQ.on=1;setTimeout(mergeStep,80);}
+function mergeStep(){
+  MQ.on=0;
+  var before=IDX?IDX.pn:0;mergeChunk();
+  var grew=IDX&&IDX.pn>before;
+  if(grew)schedule();
+  if(IDX&&IDX.pn<IDX.pTot)startMerge();
 }
 function havKm(a1,o1,a2,o2){
   var R=6371,r=Math.PI/180,dl=(a2-a1)*r,dn2=(o2-o1)*r;
@@ -134,7 +158,10 @@ function setPlace(p,keepDate){
     var h=g2h(W.dnum);W.hy=h.y;W.hm=h.m;
   }
   if(!W.mkey)W.mkey=pmDefault(p.cc||'MA');
-  refreshPlace();refreshDay();refreshMonth();markSel();
+  refreshPlace();refreshDay();markSel();
+  /* جدول الشهر ثقيل (حساب 30 يومًا): لا يبدأ إلا بعد أن تظهر الخريطة */
+  if(W.mTok)clearTimeout(W.mTok);
+  W.mTok=setTimeout(function(){var t0=performance.now();refreshMonth();W.t.month=Math.round(performance.now()-t0);},400);
 }
 function pickCity(cc,i){
   syncDB();if(!DB||!DB.ctry[cc]||!DB.ctry[cc][1][i])return;
@@ -158,6 +185,7 @@ function syncAppCity(cc,i){
 }
 /* نقر على نقطة: المواقيت لإحداثيات النقطة نفسها، والاسم من أقرب مكان معروف */
 function pickAt(lat,lon){
+  if(!PLST)loadPL();
   var near=nearestPlace(lat,lon),km=near?near.km:null;
   var nm,sub='';
   if(near&&km<=0.15){nm=near.nm;sub='النقطة على هذا المكان نفسه';}
@@ -168,6 +196,7 @@ function pickAt(lat,lon){
 }
 function searchList(q){
   q=(q||'').trim();if(!q)return [];
+  if(!PLST)loadPL();
   var out=[],seen={},k;
   try{var r=API.searchCities(API.normAr(q)).slice(0,10);
     for(k=0;k<r.length;k++){var c=DB.ctry[r[k].cc][1][r[k].i];
@@ -412,28 +441,33 @@ function tierFromZ(tier){for(var i=0;i<CITY_TIERS.length;i++){if(CITY_TIERS[i].t
 function schedule(){if(raf)return;raf=requestAnimationFrame(draw);}
 function collect(b,z){
   var I=buildIdx(),out=[],sw=b.getWest(),se=b.getEast(),sn=b.getSouth(),nt=b.getNorth(),i,ix;
-  if(z<5){
-    var lim=Math.min(I.order.length,6000);
-    for(i=0;i<lim;i++){ix=I.order[i];
+  var cap=(z<=4?2200:(z<=6?3000:(z<=8?3500:2600)));
+  var wide=((se-sw)>40||(nt-sn)>25);
+  /* لا نجمع إلا ما يمكن رسمه فعلًا في هذا المستوى: الطبقات العميقة تُستبعد قبل الجمع */
+  var osmOK=(z>=OSM_FROM_Z),tv={};
+  function drawable(k){var t=I.tier[k]|0;if(t===0)return osmOK;
+    var v=tv[t];if(v===undefined)v=tv[t]=(z>=tierFromZ(t));return v;}
+  if(z<5||wide){
+    /* عرض واسع: نمرّ على الفهرس المرتّب بالأهمية ونتوقف عند السقف، بلا فرز */
+    var lim=Math.min(I.order.length,z<5?2600:4200);
+    for(i=0;i<lim&&out.length<cap;i++){ix=I.order[i];
       if(I.la[ix]<sn||I.la[ix]>nt)continue;
       if(I.lo[ix]<sw||I.lo[ix]>se)continue;
+      if(!drawable(ix))continue;
       out.push(ix);}
   }else{
     var R=0.25,x0=Math.floor((sw+180)/R),x1=Math.floor((se+180)/R),y0=Math.floor((sn+90)/R),y1=Math.floor((nt+90)/R),x,y,cell;
-    if(x1-x0>300||y1-y0>300){var l2=Math.min(I.order.length,6000);
-      for(i=0;i<l2;i++){ix=I.order[i];
-        if(I.la[ix]<sn||I.la[ix]>nt||I.lo[ix]<sw||I.lo[ix]>se)continue;out.push(ix);}
-    }else{
-      for(x=x0;x<=x1;x++)for(y=y0;y<=y1;y++){cell=I.grid[x*1000+y];if(!cell)continue;
-        for(i=0;i<cell.length;i++){var q=cell[i];if(I.la[q]<sn||I.la[q]>nt||I.lo[q]<sw||I.lo[q]>se)continue;out.push(q);}}
+    for(x=x0;x<=x1&&out.length<cap;x++)for(y=y0;y<=y1&&out.length<cap;y++){cell=I.grid[x*1000+y];if(!cell)continue;
+      for(i=0;i<cell.length;i++){var q=cell[i];if(I.la[q]<sn||I.la[q]>nt||I.lo[q]<sw||I.lo[q]>se)continue;if(!drawable(q))continue;out.push(q);if(out.length>=cap)break;}}
+    if(out.length>1&&out.length<=4200){
       var ctr=MAP.getCenter(),inMo=(ctr.lat>27&&ctr.lat<36.5&&ctr.lng>-13.5&&ctr.lng<-0.5);
-      var wt=function(k){return I.rk[k]+((inMo&&I.ma[k])?0.9:0);};
-      out.sort(function(a,b2){return wt(b2)-wt(a);});
+      if(inMo){var wt=function(k){return I.rk[k]+(I.ma[k]?0.9:0);};out.sort(function(a,b2){return wt(b2)-wt(a);});}
+      else{out.sort(function(a,b2){return I.rk[b2]-I.rk[a];});}
     }
   }
   return out;
 }
-function draw(){
+function drawCore(){
   raf=0;
   if(!MAP||!ctx)return;
   var sz=MAP.getSize(),dpr=Math.min(window.devicePixelRatio||1,2);
@@ -443,13 +477,13 @@ function draw(){
   ctx.clearRect(0,0,sz.x,sz.y);
   var z=Math.round(MAP.getZoom()),I=buildIdx(),b=MAP.getBounds();
   var fl=FLOOR[Math.max(0,Math.min(19,z))];
-  var occ=[],dnm=[];
-  /* --- الدول: الحدود والأسماء --- */
-  if(CT&&z<=7)drawBorders(ctx,sz,z);
-  if(CT&&z<=4)drawCountries(ctx,sz,z,occ,dnm);
+  var occ=[],dnm=[];LM={};
+  /* --- الدول: الحدود والأسماء (لا تُعاد أثناء السحب أو التكبير) --- */
+  if(CT&&z<=7&&!busy)drawBorders(ctx,sz,z);
+  if(CT&&z<=4&&!busy)drawCountries(ctx,sz,z,occ,dnm);
   /* --- المدن والبلدات --- */
   var cands=collect(b,z),dotFloor=(z<=8?fl+1.2:fl-1.3),labFloor=fl,nD=0,nL=0,nClash=0,nPass=0;
-  var maxL=busy?0:(z<=6?30:(z<=8?45:(z<=10?80:150)));var nMa=0;
+  var maxL=busy?14:(z<=6?24:(z<=8?38:(z<=10?70:130)));var nMa=0;
   var fp=z<=5?11:(z<=7?13:15);
   var big=(z<=7);
   ctx.font=cvF(fp);
@@ -467,7 +501,7 @@ function draw(){
       if(sp.x+22+sw2<=sz.x-8)candBox.push({ax:sp.x+22,x0:sp.x+22,x1:sp.x+22+sw2});
       if(sp.x-22-sw2>=8)candBox.push({ax:sp.x-22-sw2,x0:sp.x-22-sw2,x1:sp.x-22});
       if(!candBox.length)candBox.push({ax:Math.max(8,sz.x-8-sw2),x0:Math.max(8,sz.x-8-sw2),x1:Math.max(8,sz.x-8-sw2)+sw2});
-      var pickBox=candBox.filter(function(b){return isLandPx((b.x0+b.x1)/2,sp.y-sfp*0.2);})[0]||candBox[0];
+      var pickBox=candBox.filter(function(b){return isLandM((b.x0+b.x1)/2,sp.y-sfp*0.2);})[0]||candBox[0];
       var ax=pickBox.ax,sx0=pickBox.x0,sx1=pickBox.x1;
       var sy0=sp.y-sfp-8,sy1=sy0+sfp+16;
       if(sy0<8){sy0=sp.y+12;sy1=sy0+sfp+16;}
@@ -483,6 +517,7 @@ function draw(){
     }
   }
   for(var i=0;i<cands.length;i++){
+    if(busy&&nL>=maxL)break;
     var ix=cands[i],rk=I.rk[ix],tir=I.tier[ix]|0;
     if(tir===0){if(z<OSM_FROM_Z)continue;}else if(z<tierFromZ(tir))continue;
     if(W.place&&Math.abs(I.la[ix]-W.place.lat)<0.0015&&Math.abs(I.lo[ix]-W.place.lon)<0.0015)continue;
@@ -515,7 +550,7 @@ function draw(){
         if(x0<6||y0<6||x1>sz.x-6||y1>sz.y-6)continue;
         for(var o=0;o<occ.length;o+=4){if(x0<occ[o+2]&&x1>occ[o]&&y0<occ[o+3]&&y1>occ[o+1]){clash=true;break;}}
         if(clash)continue;
-        if(!isLandPx(x0+(x1-x0)*0.22,(y0+y1)/2)||!isLandPx((x0+x1)/2,(y0+y1)/2)||!isLandPx(x0+(x1-x0)*0.78,(y0+y1)/2))continue;
+        if(!isLandM(x0+(x1-x0)*0.22,(y0+y1)/2)||!isLandM((x0+x1)/2,(y0+y1)/2)||!isLandM(x0+(x1-x0)*0.78,(y0+y1)/2))continue;
         var dup=false;for(var q2=0;q2<dnm.length;q2+=3){if(dnm[q2]===t&&Math.abs(dnm[q2+1]-pt.x)<70&&Math.abs(dnm[q2+2]-pt.y)<70){dup=true;break;}}
         if(dup)continue;
         dnm.push(t,pt.x,pt.y);occ.push(x0,y0,x1,y1);
@@ -534,16 +569,17 @@ function draw(){
       if(!placed)nClash++;
     }
   }
-  if(CT&&z===5)drawCountries(ctx,sz,z,occ,dnm);
-  var ovl=0;
-  for(var oa=0;oa<occ.length;oa+=4)for(var ob=oa+4;ob<occ.length;ob+=4){
-    if(occ[oa]<occ[ob+2]&&occ[oa+2]>occ[ob]&&occ[oa+1]<occ[ob+3]&&occ[oa+3]>occ[ob+1])ovl++;
-  }
-  var wet=0;
-  for(var ow=0;ow<occ.length;ow+=4){if(!isLandPx((occ[ow]+occ[ow+2])/2,(occ[ow+1]+occ[ow+3])/2))wet++;}
-  var clip=0;
-  for(var oc=0;oc<occ.length;oc+=4){if(occ[oc]<1||occ[oc+1]<1||occ[oc+2]>sz.x-1||occ[oc+3]>sz.y-1)clip++;}
-  W.stat={dots:nD,labels:nL,ma:nMa,cands:cands.length,z:z,tiers:(function(){var o={};for(var q=0;q<cands.length;q++){var t2=I.tier[cands[q]]|0;o[t2]=(o[t2]||0)+1;}return o;})(),ct:CT?CT.length:0,clash:nClash,pass:nPass,ovl:ovl,wet:wet,clip:clip,boxes:occ.length/4};
+  if(CT&&z===5&&!busy)drawCountries(ctx,sz,z,occ,dnm);
+  W.stat={dots:nD,labels:nL,ma:nMa,cands:cands.length,z:z,boxes:occ.length/4};
+  W.occ=occ;
+}
+function draw(){var __t=performance.now();drawCore();if(!W.firstDraw)W.firstDraw=Math.round(performance.now()-(W.t0||__t));W.perf=W.perf||{draws:0,ms:0};W.perf.draws++;W.perf.ms+=performance.now()-__t;}
+
+var LM={};
+function isLandM(px,py){
+  var k=((px>>4)+5000)*20000+((py>>4)+5000);
+  var v=LM[k];if(v!==undefined)return v;
+  return (LM[k]=isLandPx(px,py));
 }
 function pipRing(r,x,y){var n=r.length/2,ins=false;for(var i=0,j=n-1;i<n;j=i++){var xi=r[i*2],yi=r[i*2+1],xj=r[j*2],yj=r[j*2+1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins;}return ins;}
 function isLandPx(px,py){
@@ -666,12 +702,12 @@ function buildLayer(){
   if(tl&&tlKind===kind)return;
   if(tl){try{MAP.removeLayer(tl);}catch(e){}tl=null;}
   tlKind=kind;
-  tl=LF().tileLayer(kind==='imagery'?P.imagery:(kind==='gray'?P.gray:(kind==='dark'?P.dark:P.street)),{maxZoom:19,subdomains:(kind==='dark'?'abcd':''),maxNativeZoom:(kind==='gray'?16:(P.max||19)),
-    attribution:(kind==='imagery'?'© Esri، Maxar':(kind==='dark'?'© OpenStreetMap contributors © CARTO':P.attr)),updateWhenIdle:true,keepBuffer:2,detectRetina:false});
+  tl=LF().tileLayer(kind==='imagery'?P.imagery:(kind==='gray'?P.gray:(kind==='dark'?P.dark:P.street)),{maxZoom:19,subdomains:(kind==='dark'?'abcd':''),maxNativeZoom:(kind==='imagery'?17:(kind==='gray'?16:(P.max||19))),
+    attribution:(kind==='imagery'?'© Esri، Maxar':(kind==='dark'?'© OpenStreetMap contributors © CARTO':P.attr)),updateWhenIdle:true,updateWhenZooming:false,keepBuffer:1,detectRetina:false});
   tl.on('tileerror',function(){terr++;chk();});
   tl.on('tileload',function(){tload++;});
   tl.addTo(MAP);srcNote();
-  try{var pn=MAP.getPane('tilePane');if(pn)pn.style.filter=(kind==='imagery'?(W.dark?'brightness(.5) contrast(1.3) saturate(.8)':'contrast(1.12) saturate(1.15)'):'');}catch(e){}
+  /* لا مرشِّح GPU على طبقة الصور: كان يبطئ السحب والتكبير على الهاتف */
 }
 function setProv(i,note){
   if(tl){try{MAP.removeLayer(tl);}catch(e){}tl=null;}
@@ -688,7 +724,9 @@ function markSel(){
 }
 function updateNear(){
   var e=$('wingNear');if(!e||!MAP)return;
-  var c=MAP.getCenter(),n=nearestPlace(c.lat,c.lng),z=Math.round(MAP.getZoom());
+  var c=MAP.getCenter(),z=Math.round(MAP.getZoom());
+  if(z>=11&&!PLST)loadPL();
+  var n=nearestPlace(c.lat,c.lng);
   var s='مستوى التكبير '+z+(z>=13?' (مستوى القرية)':'')+(n?' · وسط الخريطة: قرب '+esc2(n.nm)+' ('+nf2(n.km,n.km<10?1:0)+' كم)':'');
   e.innerHTML=s;
 }
@@ -697,6 +735,7 @@ function initMap(){
   if(MAP){MAP.invalidateSize();schedule();return true;}
   var LL=LF();if(!LL||typeof LL.map!=='function'){W.err='مكتبة الخريطة غير محمّلة.';return false;}
   try{
+    var __m0=performance.now();
     MAP=LL.map(el,{zoomControl:false,attributionControl:true,minZoom:2,maxZoom:19,worldCopyJump:true,fadeAnimation:false,markerZoomAnimation:false,tap:true});
     MAP.createPane('wOffline');MAP.getPane('wOffline').style.zIndex=150;
     cv=document.createElement('canvas');
@@ -706,9 +745,14 @@ function initMap(){
     MAP.on('movestart zoomstart',function(){busy=1;schedule();});
     MAP.on('moveend zoomend',function(){busy=0;schedule();updateNear();buildLayer();});
     MAP.on('click',function(e){pickAt(e.latlng.lat,e.latlng.lng);});
+    W.t.mapMake=Math.round(performance.now()-__m0);
+    var __m1=performance.now();
     var st=W.place?[W.place.lat,W.place.lon]:[33.6,-7.6];
     MAP.setView(st,W.place&&W.place.kind==='city'?9:6);
+    W.t.setView=Math.round(performance.now()-__m1);
+    var __m2=performance.now();
     setProv(0);
+    W.t.prov=Math.round(performance.now()-__m2);
     schedule();updateNear();
     window.addEventListener('online',function(){if(pi<0&&MAP){setProv(0,'عاد الاتصال: أُعيدت خرائط الشوارع.');}});
   }catch(e){W.err='خطأ في الخريطة: '+(e&&e.message?e.message:e);return false;}
@@ -724,20 +768,25 @@ function loadPL(){
   if(PLST)return;PLST=1;
   try{
     fetch('hijri/places_ma.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
-      PL=j;OVR=j.ovr||{};IDX=null;PLST=2;schedule();srcNote();
+      PL=j;OVR=j.ovr||{};PLST=2;
+      if(IDX){IDX.pTot=j.p?j.p.length:0;startMerge();}else{IDX=null;}
+      schedule();srcNote();
+      try{var qq=$('wingQ');if(qq&&qq.value)renderRes(qq.value);}catch(e){}
       if(W.place&&W.place.kind==='city'&&OVR[W.place.cc+'|'+W.place.idx]){W.place.name=OVR[W.place.cc+'|'+W.place.idx];refreshPlace();refreshDay();}
       if(W.place&&W.place.kind==='point'&&W.place.sub==='لا مكان مسمّى قريب في البيانات'){pickAt(W.place.lat,W.place.lon);}
     }).catch(function(){PLST=3;});
   }catch(e){PLST=3;}
 }
 function start(){
-  loadCT();
   var ok=initMap();
   if(!ok)msg('تعذّر فتح الخريطة'+(W.err?' ('+esc2(W.err)+')':'')+'. البحث عن المكان ومواقيت اليوم وجدول الشهر الهجري تعمل كلها بدون خريطة.');
-  loadPL();
+  /* البيانات الثقيلة لا تُحمَّل إلا بعد ظهور الخريطة، وعلى مراحل */
+  setTimeout(function(){if(!CTST)loadCT();},120);
+  setTimeout(function(){if(!PLST)loadPL();},1400);
 }
 try{var __ls=document.getElementById('falakLang');if(__ls&&!__ls.__wingHook){__ls.__wingHook=1;__ls.addEventListener('change',function(){setTimeout(function(){if(MAP){try{schedule();}catch(e){}}},80);});}}catch(e){}
 window.wingOpen=function(){
+  var __t0=performance.now();W.t=W.t||{};if(!W.t0)W.t0=__t0;
   syncDB();
   if(!DB){W.tries=(W.tries||0)+1;if(W.tries<15){setTimeout(window.wingOpen,300);return;}msg('تعذّر تحميل بيانات المدن. أعد فتح التطبيق.');return;}
   if(!W.started){
@@ -745,12 +794,12 @@ window.wingOpen=function(){
     try{var m=localStorage.getItem('wingM');if(m&&PM&&PM[m])W.mkey=m;
       var a=localStorage.getItem('wingA');if(a)W.asr=+a===2?2:1;}catch(e){}
     if(!W.mkey){var C0=API.getCity?API.getCity():null;W.mkey=pmDefault((C0&&C0.cc)||'MA');}
-    build();
+    build();W.t.build=Math.round(performance.now()-__t0);
     var p=fromCity();
     if(!p&&DB&&DB.ctry['MA']&&DB.ctry['MA'][1][0]){var c=DB.ctry['MA'][1][0];p={kind:'city',cc:'MA',idx:0,name:c[1]||c[0],lat:c[2],lon:c[3],tz:DB.tz[c[4]]};}
-    setPlace(p);
+    setPlace(p);W.t.place=Math.round(performance.now()-__t0);
   }else{refreshPlace();refreshDay();refreshMonth();}
-  start();
+  start();W.t.total=Math.round(performance.now()-__t0);W.t.mapAt=Math.round(performance.now()-(W.t0||__t0));
 };
 W.refreshMonth=refreshMonth;W.refreshDay=refreshDay;W.refreshPlace=refreshPlace;
 W.dbg={base:function(b){W.dark=(b==='dark');if(tl){try{MAP.removeLayer(tl);}catch(e){}tl=null;tlKind='';}buildLayer();},draw:draw,pick:pickAt,near:nearestPlace,prov:function(){return pi;},stat:function(){return W.stat;},idx:function(){return buildIdx();},setz:function(z){if(MAP)MAP.setZoom(z);},map:function(){return MAP;}};
